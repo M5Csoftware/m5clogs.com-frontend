@@ -1,93 +1,199 @@
 import Link from "next/link";
 import { TrackForm } from "@/components/forms/track-form";
+import { HeroScene } from "./hero-scene";
+import { cardArt, type CardArtKey } from "./card-art";
+import { HomeMotion } from "./motion";
 
-const services = [
+const services: {
+  title: string;
+  body: string;
+  href: string;
+  art: CardArtKey;
+  cta?: boolean;
+}[] = [
   {
     title: "E-commerce delivery",
-    body: "Postal and express shipping for online orders, with customs filing and tracking.",
+    body: "Postal and express shipping for Shopify, Etsy and Amazon orders, with the route chosen per parcel.",
     href: "/ecommerce-export-shipping",
-    tag: "Online sellers",
+    art: "ecom",
   },
   {
     title: "Express delivery",
-    body: "Time-sensitive parcels and documents sent door to door.",
+    body: "Time-sensitive parcels and documents through major express networks, door to door.",
     href: "/express-delivery",
-    tag: "Urgent shipments",
+    art: "express",
   },
   {
     title: "Air freight",
-    body: "Air cargo from IGI Delhi, booked and cleared by one freight desk.",
+    body: "Air cargo from IGI Delhi, with export customs and airline booking handled by one desk.",
     href: "/air-freight",
-    tag: "45 kg to tonnes",
+    art: "air",
   },
   {
     title: "Sea freight",
-    body: "FCL and LCL options from Delhi NCR via ICD and west-coast ports.",
+    body: "Full and shared containers (FCL and LCL) from Delhi NCR via ICD and west-coast ports.",
     href: "/sea-freight",
-    tag: "LCL and FCL",
+    art: "sea",
   },
   {
-    title: "Warehousing and returns",
-    body: "Overseas storage, fulfilment preparation and returns consolidation.",
+    title: "Overseas warehousing and returns",
+    body: "Stock closer to your buyers, Amazon FBA prep, and returns brought home in one shipment.",
     href: "/warehousing-returns",
-    tag: "Beyond delivery",
+    art: "warehouse",
   },
   {
-    title: "Customs and export advisory",
-    body: "Document review, route selection and export compliance support.",
+    title: "Export advisory and customs",
+    body: "The right route, HS code and paperwork before pickup, so nothing sits at customs.",
     href: "/customs-export-advisory",
-    tag: "Export desk",
+    art: "advisory",
+  },
+  {
+    title: "Personal baggage",
+    body: "Send your belongings abroad for study, work or a move, packed, cleared and delivered.",
+    href: "/personal-baggage",
+    art: "baggage",
+  },
+  {
+    title: "Not sure which service fits?",
+    body: "Tell us what you are sending and where. The export desk will pick the route.",
+    href: "/get-a-quote",
+    art: "help",
+    cta: true,
+  },
+];
+
+const compare = [
+  [
+    "Route choice",
+    "Express only, even for a 300 g parcel",
+    "India Post, express or freight, chosen per shipment",
+  ],
+  [
+    "Customs paperwork",
+    "You decide gift vs commercial vs CSB-V",
+    "Our desk decides with you before pickup",
+  ],
+  [
+    "Export incentives",
+    "Left unclaimed on small shipments",
+    "Postal and CSB routes filed so eligible incentives can be claimed",
+  ],
+  [
+    "When something breaks",
+    "Support ticket and a chatbot",
+    "A named desk on WhatsApp and phone",
+  ],
+];
+
+const steps: [string, string][] = [
+  [
+    "Pickup",
+    "We collect from your warehouse or shop across Delhi NCR, or you drop at our Dwarka hub.",
+  ],
+  [
+    "Weigh and consolidate",
+    "Parcels are weighed, measured and grouped by route, so you pay for actual weight, not guesses.",
+  ],
+  [
+    "Customs clearance",
+    "Our export desk files your documents, checks HS codes and invoices, and clears export customs.",
+  ],
+  [
+    "Global last mile",
+    "India Post, partner express networks or freight carriers deliver, with one tracking link.",
+  ],
+];
+
+const trust: { art: CardArtKey; title: string; body: string }[] = [
+  {
+    art: "shield",
+    title: "Customs know-how you can see",
+    body: "Our desk works daily with ICEGATE filings, DGFT rules, CSB-V and postal electronic declarations, so your shipping bill is right the first time.",
+  },
+  {
+    art: "price",
+    title: "Prices you can check",
+    body: "Published starting rates, volumetric weight shown on every quote, and no handling fees added after pickup.",
+  },
+  {
+    art: "desk",
+    title: "A desk that picks up",
+    body: "A dedicated export desk on phone and WhatsApp, with a named account manager once you ship regularly.",
   },
 ];
 
 const faqs = [
   {
-    question: "What is the cheapest way to ship an international parcel from India?",
+    question:
+      "What is the cheapest way to ship an international parcel from India?",
     answer:
-      "For parcels under 2 kg, postal services can be lower cost; express may be faster and offer different tracking. M5C can compare routes for your destination and shipment.",
+      "For parcels under 2 kg, India Post's international services are usually the cheapest; express costs more but is faster and better tracked. M5C compares both on every quote and books whichever fits your price and delivery promise.",
   },
   {
     question: "What documents do I need to start exporting with M5C?",
     answer:
-      "Commercial shipments may require an IEC, GST registration and AD code registration, plus shipment invoices. The exact list depends on the route and goods.",
+      "You need an IEC, GST registration, and your AD code registered with customs, plus invoices for each shipment. Individuals sending personal or gift shipments need only ID and address proof.",
   },
   {
     question: "How is volumetric weight calculated?",
     answer:
-      "For many parcel services, length × width × height in cm divided by 5,000. The chargeable weight is usually the higher of actual and volumetric weight.",
+      "Length × width × height in cm, divided by 5,000 for most express carriers. You pay the higher of actual or volumetric weight.",
   },
   {
     question: "Do you pick up outside Delhi NCR?",
     answer:
-      "The source HTML says M5C collects across Delhi NCR and works with partners in other cities. Confirm current pickup coverage with the export desk.",
+      "Yes. M5C collects directly across Delhi NCR and through partners in other cities, and you can also send to the Dwarka hub.",
   },
+];
+
+const destinations = [
+  "United States",
+  "United Kingdom",
+  "UAE",
+  "Canada",
+  "Australia",
+  "Germany",
+  "France",
+  "Saudi Arabia",
+  "Singapore",
+  "Japan",
+  "South Korea",
+  "Netherlands",
+  "Italy",
+  "New Zealand",
+  "Malaysia",
+  "Spain",
 ];
 
 export function HomePage() {
   return (
     <main id="main">
-      <section className="home-hero">
-        <div className="hero-glow" aria-hidden="true" />
+      <HomeMotion />
+
+      {/* ---------- Hero with animated scene ---------- */}
+      <section className="home-hero" aria-labelledby="home-h1">
+        <HeroScene />
         <div className="container hero-layout">
           <div className="hero-copy">
             <p className="eyebrow eyebrow-light">
-              Export desk for Indian brands
+              Export desk for Indian brands, built on 30+ years in express and
+              freight
             </p>
-            <h1>Export smarter, not just faster.</h1>
+            <h1 id="home-h1">Export smarter, not just faster.</h1>
             <p className="hero-lead">
-              Postal, express, air and sea freight under one roof. Find the
-              shipping route that fits your goods, delivery promise and
-              paperwork.
+              Postal, express, air and sea freight under one roof. Our export
+              desk picks the cheapest compliant route for every shipment and
+              clears customs before it becomes a problem.
             </p>
             <div className="button-row">
               <Link className="button button-primary" href="/get-a-quote">
-                Get an export quote
+                Get instant freight quote
               </Link>
               <Link
                 className="button button-outline button-on-dark"
                 href="/customs-export-advisory"
               >
-                Free export health check
+                Book a free export health check
               </Link>
             </div>
             <p className="hero-note">
@@ -95,129 +201,231 @@ export function HomePage() {
             </p>
             <TrackForm />
           </div>
-          <div aria-label="International shipment route" className="hero-art" role="img">
-            <div className="route-card">
-              <p className="route-status"><span /> Example shipment route</p>
-              <div className="route-cities">
-                <strong>DEL</strong>
-                <span aria-hidden="true" className="route-dash">•••••••••✈••••••</span>
-                <strong>JFK</strong>
+
+          <div className="hero-art" aria-hidden="true">
+            <div className="live-card">
+              <div className="lc-top">
+                <span className="lc-dot" />
+                Example shipment, live tracking
               </div>
-              <p className="route-caption">New Delhi → New York</p>
-              <ol className="route-timeline">
-                <li>Picked up at Dwarka hub</li>
-                <li>Export documents checked</li>
-                <li className="route-current">In transit to destination</li>
-                <li>Delivered to receiver</li>
+              <div className="lc-route">
+                <b>DEL</b>
+                <span className="lc-line">
+                  <span className="lc-plane">&#9992;</span>
+                </span>
+                <b>JFK</b>
+              </div>
+              <div className="lc-meta">
+                <span>AWB M5C 2048 7731</span>
+                <span>Express · 2.4 kg</span>
+              </div>
+              <ol className="lc-steps">
+                <li className="done">Picked up, Dwarka hub</li>
+                <li className="done">Export cleared</li>
+                <li className="now">In transit to New York</li>
+                <li>Delivered</li>
               </ol>
+              <div className="lc-mini">
+                <span>Sea · LCL</span>
+                <b>Nhava Sheva → Rotterdam</b>
+                <span className="lc-bar">
+                  <i />
+                </span>
+              </div>
             </div>
           </div>
         </div>
+
         <div className="container">
-          <div className="home-stats">
-            <div><strong>30+ yrs</strong><span>leadership experience</span></div>
-            <div><strong>2M+</strong><span>shipments each month*</span></div>
-            <div><strong>4,100+</strong><span>active exporters*</span></div>
-            <div><strong>[200+]</strong><span>countries served*</span></div>
+          <div className="home-stats" role="list">
+            <div role="listitem">
+              <strong data-countup>30+ yrs</strong>
+              <span>leadership in express and freight</span>
+            </div>
+            <div role="listitem">
+              <strong data-countup>2M+</strong>
+              <span>shipments every month*</span>
+            </div>
+            <div role="listitem">
+              <strong data-countup>4,100+</strong>
+              <span>active Indian exporters*</span>
+            </div>
+            <div role="listitem">
+              <strong>[200+]</strong>
+              <span>countries via postal and carrier tie-ups*</span>
+            </div>
           </div>
           <p className="fine-print">
-            *Figures and service coverage are supplied in the source HTML and
-            should be confirmed before publication.
+            *Figures are supplied by M5C and should be confirmed before
+            publication.
           </p>
         </div>
       </section>
 
       <section className="proof-strip">
         <div className="container proof-content">
-          <span>We support sellers on</span>
-          <strong>Shopify</strong><strong>Etsy</strong>
-          <strong>Amazon Global Selling</strong><strong>eBay</strong>
+          <span>We ship orders from</span>
+          <strong>Shopify</strong>
+          <strong>Etsy</strong>
+          <strong>Amazon Global Selling</strong>
+          <strong>eBay</strong>
           <strong>WooCommerce</strong>
         </div>
       </section>
 
-      <section className="content-section" id="services">
+      {/* ---------- Destinations marquee ---------- */}
+      <div className="marquee" aria-label="Popular destinations from India">
+        <div className="mq-track">
+          {[0, 1].map((copy) => (
+            <div className="mq-set" key={copy} aria-hidden={copy === 1}>
+              {destinations.map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ---------- Services ---------- */}
+      <section
+        className="content-section"
+        id="services"
+        aria-labelledby="svc-h"
+      >
         <div className="container">
-          <header className="section-heading">
-            <p className="eyebrow">One export desk</p>
-            <h2>Our services</h2>
+          <header className="section-heading" data-reveal>
+            <h2 id="svc-h">Our services</h2>
             <p>
               Export shipping and logistics from India, from a single parcel to
               a full container.
             </p>
           </header>
-          <div className="cards-grid columns-3">
-            {services.map((service) => (
+          <div className="svc-grid">
+            {services.map((s) => (
               <Link
-                className="service-card"
-                href={service.href}
-                key={service.href}
+                className={"svc-card" + (s.cta ? " svc-cta" : "")}
+                href={s.href}
+                key={s.href}
+                data-reveal
               >
-                <span className="service-tag">{service.tag}</span>
-                <h3>{service.title}</h3>
-                <p>{service.body}</p>
-                <span className="service-more">Explore service →</span>
+                <div className="card-media">{cardArt[s.art]}</div>
+                <div className="svc-body">
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                  <span className="svc-more">
+                    {s.cta ? "Get a quote" : "Explore " + s.title.toLowerCase()}
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
           <div className="home-extra-links">
             <span>Also available:</span>
-            <Link href="/personal-baggage">Personal baggage</Link>
             <Link href="/know-your-customer">KYC guide</Link>
             <Link href="/metric-conversion">Shipping calculators</Link>
+            <Link href="/currency-calculator">Currency calculator</Link>
           </div>
         </div>
       </section>
 
-      <section className="content-section surface-section">
+      {/* ---------- Comparison ---------- */}
+      <section
+        className="content-section surface-section"
+        aria-labelledby="adv-h"
+      >
         <div className="container">
-          <header className="section-heading">
-            <p className="eyebrow">Why one booking works</p>
-            <h2>Less chasing. More clarity at every hand-off.</h2>
+          <header className="section-heading" data-reveal>
+            <h2 id="adv-h">Why one booking beats three couriers</h2>
+            <p>
+              Most shipping apps sell you one route. We choose between all of
+              them, per shipment.
+            </p>
           </header>
-          <div className="cards-grid columns-3">
-            <article className="content-card">
-              <h3>One accountable desk</h3>
-              <p>Coordinate pickup, export documents and carrier booking with one team.</p>
-            </article>
-            <article className="content-card">
-              <h3>Route matched to shipment</h3>
-              <p>Compare postal, express, air and sea against your weight and delivery promise.</p>
-            </article>
-            <article className="content-card">
-              <h3>Customs-first process</h3>
-              <p>Check documents and goods before dispatch to reduce preventable holds.</p>
-            </article>
+          <div className="table-scroll compare-wrap" data-reveal>
+            <table className="data-table compare">
+              <thead>
+                <tr>
+                  <th scope="col">What matters</th>
+                  <th scope="col">Typical courier aggregator</th>
+                  <th scope="col" className="us">
+                    M5C Logistics
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {compare.map(([what, them, us]) => (
+                  <tr key={what}>
+                    <th scope="row">{what}</th>
+                    <td className="them">{them}</td>
+                    <td className="us">{us}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="compare-cta">
+            <Link className="button button-outline" href="/get-a-quote">
+              Compare my routes
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="content-section">
+      {/* ---------- How it works ---------- */}
+      <section className="content-section" aria-labelledby="how-h">
         <div className="container">
-          <header className="section-heading">
-            <p className="eyebrow">How it works</p>
-            <h2>From your door to your buyer’s, in four steps.</h2>
+          <header className="section-heading" data-reveal>
+            <h2 id="how-h">From your door to your buyer’s, in four steps</h2>
           </header>
-          <ol className="steps-grid">
-            {[
-              ["Pickup", "We collect from your premises or receive the shipment at the hub."],
-              ["Weigh and consolidate", "Actual and volumetric weight are checked before booking."],
-              ["Customs clearance", "Export documents are reviewed and filed for the selected route."],
-              ["Global last mile", "The carrier delivers to the destination with shipment tracking."],
-            ].map(([title, body], index) => (
+          <ol className="steps-grid steps-line" data-steps>
+            {steps.map(([title, body], index) => (
               <li className="step-card" key={title}>
-                <span className="step-number">{String(index + 1).padStart(2, "0")}</span>
+                <span className="step-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 <h3>{title}</h3>
                 <p>{body}</p>
               </li>
             ))}
           </ol>
+          <p className="steps-note">
+            Shipping gemstones, Ayurveda, food or batteries?{" "}
+            <Link href="/contact">Ask the desk first.</Link>
+          </p>
         </div>
       </section>
 
+      {/* ---------- Trust ---------- */}
+      <section
+        className="content-section surface-section"
+        aria-labelledby="trust-h"
+      >
+        <div className="container">
+          <header className="section-heading" data-reveal>
+            <h2 id="trust-h">Built to pass customs, not just to ship</h2>
+          </header>
+          <div className="cards-grid columns-3">
+            {trust.map((t) => (
+              <article
+                className="content-card media-card"
+                key={t.title}
+                data-reveal
+              >
+                <div className="card-media">{cardArt[t.art]}</div>
+                <div className="mc-body">
+                  <h3>{t.title}</h3>
+                  <p>{t.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Dark questions panel ---------- */}
       <section className="content-section dark-section">
         <div className="container split-layout">
-          <div>
+          <div data-reveal>
             <p className="eyebrow eyebrow-light">A customs-first approach</p>
             <h2>Every shipment is different. The route should be too.</h2>
             <p>
@@ -225,32 +433,43 @@ export function HomePage() {
               affect the best way to ship. Talk to the export desk before
               dispatch if you are unsure.
             </p>
-            <Link className="button button-primary" href="/customs-export-advisory">
+            <Link
+              className="button button-primary"
+              href="/customs-export-advisory"
+            >
               Explore export advisory
             </Link>
           </div>
-          <div className="trust-panel">
+          <div className="trust-panel" data-reveal>
             <h3>Questions before you ship?</h3>
             <p>Start with the practical tools or ask the team directly.</p>
             <ul>
-              <li><Link href="/know-your-customer">KYC requirements</Link></li>
-              <li><Link href="/metric-conversion">Metric conversion</Link></li>
-              <li><Link href="/currency-calculator">Currency calculator</Link></li>
-              <li><Link href="/raise-a-ticket">Shipment support</Link></li>
+              <li>
+                <Link href="/know-your-customer">KYC requirements</Link>
+              </li>
+              <li>
+                <Link href="/metric-conversion">Metric conversion</Link>
+              </li>
+              <li>
+                <Link href="/currency-calculator">Currency calculator</Link>
+              </li>
+              <li>
+                <Link href="/raise-a-ticket">Shipment support</Link>
+              </li>
             </ul>
           </div>
         </div>
       </section>
 
-      <section className="content-section surface-section">
+      {/* ---------- FAQ ---------- */}
+      <section className="content-section" aria-labelledby="faq-h">
         <div className="container narrow-container">
-          <header className="section-heading">
-            <p className="eyebrow">Frequently asked questions</p>
-            <h2>Shipping from India: the basics</h2>
+          <header className="section-heading" data-reveal>
+            <h2 id="faq-h">Questions exporters ask us</h2>
           </header>
           <div className="faq-list">
-            {faqs.map((faq) => (
-              <details key={faq.question}>
+            {faqs.map((faq, i) => (
+              <details key={faq.question} open={i === 0} data-reveal>
                 <summary>{faq.question}</summary>
                 <p>{faq.answer}</p>
               </details>
@@ -259,19 +478,28 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="cta-section">
+      {/* ---------- Final CTA ---------- */}
+      <section className="cta-section" aria-labelledby="cta-h">
         <div className="container cta-content">
           <div>
-            <p className="eyebrow eyebrow-light">M5C Logistics</p>
-            <h2>Not sure which route is right?</h2>
+            <h2 id="cta-h">
+              Not sure which route is right? Ask the people who’ve shipped it
+              for 30+ years.
+            </h2>
             <p>
-              Tell us what you are shipping and where it is going. The export
-              desk can help you compare your options.
+              Book a free 15-minute export health check. We’ll review your
+              products, lanes and paperwork, and tell you where you’re
+              overpaying.
             </p>
           </div>
-          <Link className="button button-light" href="/get-a-quote">
-            Get a quote
-          </Link>
+          <div className="button-row">
+            <Link className="button cta-dark" href="/customs-export-advisory">
+              Book my free health check
+            </Link>
+            <Link className="button button-on-dark" href="/contact">
+              Talk to the export desk
+            </Link>
+          </div>
         </div>
       </section>
     </main>

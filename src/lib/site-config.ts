@@ -1,3 +1,5 @@
+import type { Route } from "next";
+
 export const siteConfig = {
   name: "M5C Logistics",
   legalName: "M 5 Continent Logistics Solution (P) Ltd.",
@@ -24,7 +26,7 @@ export const serviceLinks = [
   { href: "/warehousing-returns", label: "Warehousing and returns" },
   { href: "/customs-export-advisory", label: "Export advisory" },
   { href: "/personal-baggage", label: "Personal baggage" },
-] as const;
+] as const satisfies readonly { href: Route; label: string }[];
 
 export const featureLinks = [
   { href: "/know-your-customer", label: "Know your customer (KYC)" },
@@ -32,4 +34,4 @@ export const featureLinks = [
   { href: "/currency-calculator", label: "Currency calculator" },
   { href: "/track", label: "Track a shipment" },
   { href: "/raise-a-ticket", label: "Raise a ticket" },
-] as const;
+] as const satisfies readonly { href: Route; label: string }[];

@@ -10,6 +10,7 @@ import { SupportTicketForm } from "@/components/forms/support-ticket-form";
 import { TrackForm } from "@/components/forms/track-form";
 import type { PageSection, SitePage } from "@/lib/page-content";
 import { sitePages, type SitePageSlug } from "@/lib/page-content";
+import { HomeMotion } from "./motion";
 
 function PageSectionView({
   section,
@@ -24,7 +25,7 @@ function PageSectionView({
         <div className="container">
           <div className="stats-grid">
             {section.items.map((item) => (
-              <div className="stat-card" key={item.label}>
+              <div className="stat-card" key={item.label} data-reveal>
                 <strong>{item.value}</strong>
                 <span>{item.label}</span>
               </div>
@@ -39,13 +40,13 @@ function PageSectionView({
     return (
       <section className="content-section">
         <div className="container">
-          <header className="section-heading">
+          <header className="section-heading" data-reveal>
             <h2>{section.title}</h2>
             {section.intro && <p>{section.intro}</p>}
           </header>
           <div className={`cards-grid columns-${section.columns ?? 3}`}>
             {section.cards.map((card) => (
-              <article className="content-card" key={card.title}>
+              <article className="content-card" key={card.title} data-reveal>
                 <span aria-hidden="true" className="card-accent" />
                 <h3>{card.title}</h3>
                 <p>{card.body}</p>
@@ -61,10 +62,10 @@ function PageSectionView({
     return (
       <section className="content-section surface-section">
         <div className="container">
-          <header className="section-heading">
+          <header className="section-heading" data-reveal>
             <h2>{section.title}</h2>
           </header>
-          <ol className="steps-grid">
+          <ol className="steps-grid steps-line" data-steps>
             {section.items.map((item, index) => (
               <li className="step-card" key={item.title}>
                 <span className="step-number">{String(index + 1).padStart(2, "0")}</span>
@@ -82,10 +83,10 @@ function PageSectionView({
     return (
       <section className="content-section">
         <div className="container">
-          <header className="section-heading">
+          <header className="section-heading" data-reveal>
             <h2>{section.title}</h2>
           </header>
-          <div className="table-scroll">
+          <div className="table-scroll" data-reveal>
             <table className="data-table">
               <thead>
                 <tr>
@@ -122,12 +123,12 @@ function PageSectionView({
     return (
       <section className="content-section surface-section">
         <div className="container narrow-container">
-          <header className="section-heading">
+          <header className="section-heading" data-reveal>
             <h2>{section.title}</h2>
           </header>
           <div className="faq-list">
             {section.items.map((item) => (
-              <details key={item.title}>
+              <details key={item.title} data-reveal>
                 <summary>{item.title}</summary>
                 <p>{item.body}</p>
               </details>
@@ -145,7 +146,7 @@ function PageSectionView({
       >
         <div className="container split-layout">
           <div>
-            <header className="section-heading">
+            <header className="section-heading" data-reveal>
               <h2>{section.title}</h2>
             </header>
             {section.body.map((paragraph) => (
@@ -160,7 +161,7 @@ function PageSectionView({
             )}
           </div>
           {section.aside && (
-            <aside className="content-card aside-card">
+            <aside className="content-card aside-card" data-reveal>
               <h3>{section.aside.title}</h3>
               <p>{section.aside.body}</p>
               {slug === "track" && (
@@ -193,7 +194,7 @@ function PageSectionView({
       <section className="content-section surface-section">
         <div className="container split-layout">
           <div>
-            <header className="section-heading">
+            <header className="section-heading" data-reveal>
               <h2>{section.title}</h2>
               {section.intro && <p>{section.intro}</p>}
             </header>
@@ -224,7 +225,7 @@ function PageSectionView({
     return (
       <section className="content-section">
         <div className="container legal-copy">
-          <header className="section-heading">
+          <header className="section-heading" data-reveal>
             <h2>{section.title}</h2>
             {section.intro && <p>{section.intro}</p>}
           </header>
@@ -285,6 +286,7 @@ export function ContentPage({
 
   return (
     <main id="main">
+      <HomeMotion />
       <section className="page-hero">
         <div className="container">
           <nav aria-label="Breadcrumb" className="breadcrumbs">
