@@ -1,8 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const units = ["INR", "USD", "EUR", "GBP", "AED", "AUD", "CAD", "SGD", "JPY", "KRW", "SAR", "CNY", "CHF", "NZD", "HKD"];
+const units = [
+  "INR",
+  "USD",
+  "EUR",
+  "GBP",
+  "AED",
+  "AUD",
+  "CAD",
+  "SGD",
+  "JPY",
+  "KRW",
+  "SAR",
+  "CNY",
+  "CHF",
+  "NZD",
+  "HKD",
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 function NumberField({
   id,
@@ -55,35 +75,88 @@ export function MetricCalculator() {
       : null;
 
   return (
-    <div className="calculator-grid">
+    <div className="tool">
       <div className="form-card">
         <h3>Weight</h3>
-        <div className="conversion-row">
-          <NumberField id="metric-kg" label="Kilograms" onChange={(value) => { setKg(value); setPair(value, setLb, 2.20462262); }} value={kg} />
-          <span aria-hidden="true" className="conversion-equals">=</span>
-          <NumberField id="metric-lb" label="Pounds" onChange={(value) => { setLb(value); setPair(value, setKg, 1 / 2.20462262); }} value={lb} />
+        <div className="conv-row">
+          <NumberField
+            id="metric-kg"
+            label="Kilograms"
+            onChange={(value) => {
+              setKg(value);
+              setPair(value, setLb, 2.20462262);
+            }}
+            value={kg}
+          />
+          <span aria-hidden="true" className="eq">
+            =
+          </span>
+          <NumberField
+            id="metric-lb"
+            label="Pounds"
+            onChange={(value) => {
+              setLb(value);
+              setPair(value, setKg, 1 / 2.20462262);
+            }}
+            value={lb}
+          />
         </div>
       </div>
       <div className="form-card">
         <h3>Length</h3>
-        <div className="conversion-row">
-          <NumberField id="metric-cm" label="Centimetres" onChange={(value) => { setCm(value); setPair(value, setInch, 1 / 2.54); }} value={cm} />
-          <span aria-hidden="true" className="conversion-equals">=</span>
-          <NumberField id="metric-inch" label="Inches" onChange={(value) => { setInch(value); setPair(value, setCm, 2.54); }} value={inch} />
+        <div className="conv-row">
+          <NumberField
+            id="metric-cm"
+            label="Centimetres"
+            onChange={(value) => {
+              setCm(value);
+              setPair(value, setInch, 1 / 2.54);
+            }}
+            value={cm}
+          />
+          <span aria-hidden="true" className="eq">
+            =
+          </span>
+          <NumberField
+            id="metric-inch"
+            label="Inches"
+            onChange={(value) => {
+              setInch(value);
+              setPair(value, setCm, 2.54);
+            }}
+            value={inch}
+          />
         </div>
       </div>
       <div className="form-card">
         <h3>Volume</h3>
-        <div className="conversion-row">
-          <NumberField id="metric-cbm" label="CBM" onChange={(value) => { setCbm(value); setPair(value, setCft, 35.3146667); }} value={cbm} />
-          <span aria-hidden="true" className="conversion-equals">=</span>
-          <NumberField id="metric-cft" label="Cubic feet" onChange={(value) => { setCft(value); setPair(value, setCbm, 1 / 35.3146667); }} value={cft} />
+        <div className="conv-row">
+          <NumberField
+            id="metric-cbm"
+            label="CBM"
+            onChange={(value) => {
+              setCbm(value);
+              setPair(value, setCft, 35.3146667);
+            }}
+            value={cbm}
+          />
+          <span aria-hidden="true" className="eq">
+            =
+          </span>
+          <NumberField
+            id="metric-cft"
+            label="Cubic feet"
+            onChange={(value) => {
+              setCft(value);
+              setPair(value, setCbm, 1 / 35.3146667);
+            }}
+            value={cft}
+          />
         </div>
       </div>
       <div className="form-card">
         <h3>Volumetric weight</h3>
-        <p>Length × width × height in cm ÷ 5,000.</p>
-        <div className="dimensions-grid">
+        <div className="dims">
           {(["length", "width", "height"] as const).map((dimension) => (
             <input
               aria-label={`${dimension} in centimetres`}
@@ -95,16 +168,21 @@ export function MetricCalculator() {
                   [dimension]: event.target.value,
                 }))
               }
-              placeholder={dimension[0].toUpperCase()}
+              placeholder={`${dimension[0].toUpperCase()} cm`}
+              step="any"
               type="number"
               value={dimensions[dimension]}
             />
           ))}
         </div>
-        <p aria-live="polite" className="conversion-output">
+        <p aria-live="polite" className="big-out data">
           {volumetricWeight === null
-            ? "Enter a box size to see its volumetric weight."
+            ? "–"
             : `${volumetricWeight.toFixed(2)} kg`}
+        </p>
+        <p className="small muted" style={{ margin: "6px 0 0" }}>
+          L × W × H in cm ÷ 5,000 (express and postal). You pay the higher of
+          actual and volumetric weight.
         </p>
       </div>
     </div>
@@ -116,20 +194,103 @@ export function CurrencyCalculator() {
   const [from, setFrom] = useState("USD");
   const [to, setTo] = useState("INR");
   const [rate, setRate] = useState("");
-  const result =
-    Number(amount) >= 0 && Number(rate) > 0
-      ? (Number(amount) * Number(rate)).toLocaleString("en-IN", {
-          maximumFractionDigits: 2,
-        })
-      : null;
+  const [marketRates, setMarketRates] = useState<Record<string, number> | null>(
+    null,
+  );
+  const [rateSource, setRateSource] = useState("Loading today's market rate…");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadMarketRates() {
+      try {
+        const response = await fetch(
+          "https://open.er-api.com/v6/latest/INR",
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          throw new Error(`Exchange-rate service returned ${response.status}`);
+        }
+
+        const payload: unknown = await response.json();
+        if (!isRecord(payload) || payload.result !== "success") {
+          throw new Error("Exchange-rate response was invalid");
+        }
+
+        const rawRates = payload.rates;
+        const updatedAt = payload.time_last_update_unix;
+        if (
+          !isRecord(rawRates) ||
+          typeof updatedAt !== "number" ||
+          !Number.isFinite(updatedAt)
+        ) {
+          throw new Error("Exchange-rate response was incomplete");
+        }
+
+        const rates: Record<string, number> = {};
+        for (const unit of units) {
+          const value = rawRates[unit];
+          if (
+            typeof value !== "number" ||
+            !Number.isFinite(value) ||
+            value <= 0
+          ) {
+            throw new Error(`Exchange rate for ${unit} was unavailable`);
+          }
+          rates[unit] = value;
+        }
+
+        if (!controller.signal.aborted) {
+          setMarketRates(rates);
+          setRateSource(
+            `Market rate, updated ${new Date(updatedAt * 1000).toLocaleDateString("en-IN")}. You can type your own.`,
+          );
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setRateSource("Couldn't load today's rate. Type a rate to convert.");
+        }
+      }
+    }
+
+    void loadMarketRates();
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!marketRates) return;
+
+    const fromRate = marketRates[from];
+    const toRate = marketRates[to];
+    if (!fromRate || !toRate) return;
+
+    const marketRate = toRate / fromRate;
+    setRate(marketRate.toFixed(marketRate < 1 ? 6 : 4));
+  }, [from, marketRates, to]);
+
+  const amountValue = Number(amount);
+  const rateValue = Number(rate);
+  const formattedAmount = amountValue.toLocaleString("en-IN");
+  const formattedResult = (amountValue * rateValue).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  });
+  const hasValidCalculation =
+    amount.trim() !== "" &&
+    Number.isFinite(amountValue) &&
+    Number.isFinite(rateValue) &&
+    amountValue >= 0 &&
+    rateValue > 0;
+  const result = hasValidCalculation
+    ? `${formattedAmount} ${from} = ${formattedResult} ${to}`
+    : "–";
 
   return (
-    <div className="form-card currency-card">
-      <div className="form-grid">
+    <div className="form-card">
+      <div className="fgrid">
         <div className="field">
-          <label htmlFor="currency-amount">Amount</label>
+          <label htmlFor="cc-amt">Amount</label>
           <input
-            id="currency-amount"
+            id="cc-amt"
             min="0"
             onChange={(event) => setAmount(event.target.value)}
             step="any"
@@ -138,38 +299,58 @@ export function CurrencyCalculator() {
           />
         </div>
         <div className="field">
-          <label htmlFor="currency-from">From</label>
-          <select id="currency-from" onChange={(event) => setFrom(event.target.value)} value={from}>
-            {units.map((unit) => <option key={unit}>{unit}</option>)}
+          <label htmlFor="cc-from">From</label>
+          <select
+            id="cc-from"
+            onChange={(event) => setFrom(event.target.value)}
+            value={from}
+          >
+            {units.map((unit) => (
+              <option key={unit}>{unit}</option>
+            ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="currency-to">To</label>
-          <select id="currency-to" onChange={(event) => setTo(event.target.value)} value={to}>
-            {units.map((unit) => <option key={unit}>{unit}</option>)}
+          <label htmlFor="cc-to">To</label>
+          <select
+            id="cc-to"
+            onChange={(event) => setTo(event.target.value)}
+            value={to}
+          >
+            {units.map((unit) => (
+              <option key={unit}>{unit}</option>
+            ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="currency-rate">Rate (1 {from} = ? {to})</label>
+          <label htmlFor="cc-rate">Rate (1 {from} = ? {to})</label>
           <input
-            id="currency-rate"
+            id="cc-rate"
             min="0"
             onChange={(event) => setRate(event.target.value)}
-            placeholder="Enter your exchange rate"
             step="any"
             type="number"
             value={rate}
           />
+          <p aria-live="polite" className="help" role="status">
+            {rateSource}
+          </p>
         </div>
       </div>
-      <p aria-live="polite" className="conversion-output" role="status">
-        {result === null
-          ? "Enter a positive exchange rate to calculate."
-          : `${Number(amount).toLocaleString("en-IN")} ${from} = ${result} ${to}`}
+      <p aria-live="polite" className="big-out data">
+        {result}
       </p>
-      <p className="help-text">
-        Verify the exchange rate with your bank or payment provider before use.
-      </p>
+      <button
+        className="btn btn-ghost"
+        onClick={() => {
+          setFrom(to);
+          setTo(from);
+        }}
+        style={{ marginTop: "14px" }}
+        type="button"
+      >
+        Swap currencies
+      </button>
     </div>
   );
 }

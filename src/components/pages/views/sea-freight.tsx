@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function SeaFreightView() {
   return (
@@ -23,7 +25,9 @@ export function SeaFreightView() {
                 Get sea freight rates
               </Link>
               <a {...waProps} className="btn btn-onnavy">
-                WhatsApp the freight desk
+                {siteConfig.whatsappNumber
+                  ? "WhatsApp the freight desk"
+                  : "Email the freight desk"}
               </a>
             </div>
           </div>
@@ -63,19 +67,19 @@ export function SeaFreightView() {
                   <th scope="row">LCL (shared container)</th>
                   <td>1–15 CBM, first export orders, samples in bulk</td>
                   <td>Per CBM or per tonne, whichever is higher</td>
-                  <td>[25–40 days]</td>
+                  <td>Varies by lane</td>
                 </tr>
                 <tr>
                   <th scope="row">FCL 20 ft</th>
                   <td>About 25–28 CBM or heavy goods</td>
                   <td>Per container</td>
-                  <td>[20–35 days]</td>
+                  <td>Varies by lane</td>
                 </tr>
                 <tr>
                   <th scope="row">FCL 40 ft / 40 ft HC</th>
                   <td>About 55–68 CBM, furniture, textiles</td>
                   <td>Per container</td>
-                  <td>[20–35 days]</td>
+                  <td>Varies by lane</td>
                 </tr>
               </tbody>
             </table>

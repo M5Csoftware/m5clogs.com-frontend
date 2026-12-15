@@ -1,7 +1,9 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { SupportTicketForm } from "@/components/forms/support-ticket-form";
+import { siteConfig } from "@/lib/site-config";
 
 export function RaiseATicketView() {
   return (
@@ -15,8 +17,8 @@ export function RaiseATicketView() {
           <h1>Raise a ticket</h1>
           <p className="lead">
             Something not right with a shipment, an invoice or a pickup? Tell us
-            here and you&apos;ll get a ticket number straight away. The export
-            desk replies within [4 working hours].
+            here. Your email app will open with the ticket details; the export
+            desk receives your request when you send the email.
           </p>
         </div>
       </section>
@@ -27,15 +29,14 @@ export function RaiseATicketView() {
             <h2>What happens next</h2>
             <ol className="ticks" style={{ listStyle: "none" }}>
               <li>
-                You get a ticket number on screen. Keep it for follow-ups.
+                Your email app opens with the ticket details. Send the email so
+                the export desk receives your request.
               </li>
               <li>
-                The export desk replies within [4 working hours], or sooner for
-                urgent shipments.
+                The export desk follows up after receiving your request.
               </li>
               <li>
-                For damage or missing items, send photos on WhatsApp with your
-                ticket number.
+                For damage or missing items, include photos with your request.
               </li>
               <li>We update you until the ticket is closed.</li>
             </ol>
@@ -51,7 +52,9 @@ export function RaiseATicketView() {
               </p>
               <div className="btn-row">
                 <a {...waProps} className="btn btn-ghost">
-                  WhatsApp the desk
+                  {siteConfig.whatsappNumber
+                    ? "WhatsApp the desk"
+                    : "Email the desk"}
                 </a>
                 <a href="tel:+911147111700" className="btn btn-ghost">
                   Call +91 11 4711 1700

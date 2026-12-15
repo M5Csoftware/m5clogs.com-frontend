@@ -19,19 +19,75 @@ export const siteConfig = {
 } as const;
 
 export const serviceLinks = [
-  { href: "/ecommerce-export-shipping", label: "E-commerce delivery" },
-  { href: "/express-delivery", label: "Express delivery" },
-  { href: "/air-freight", label: "Air freight" },
-  { href: "/sea-freight", label: "Sea freight" },
-  { href: "/warehousing-returns", label: "Warehousing and returns" },
-  { href: "/customs-export-advisory", label: "Export advisory" },
-  { href: "/personal-baggage", label: "Personal baggage" },
-] as const satisfies readonly { href: Route; label: string }[];
+  {
+    href: "/ecommerce-export-shipping",
+    label: "E-commerce delivery",
+    description: "Postal and express for online sellers",
+  },
+  {
+    href: "/express-delivery",
+    label: "Express delivery",
+    description: "Time-sensitive parcels and documents",
+  },
+  {
+    href: "/air-freight",
+    label: "Air freight",
+    description: "Air cargo from IGI Delhi",
+  },
+  {
+    href: "/sea-freight",
+    label: "Sea freight",
+    description: "FCL and LCL from Delhi NCR",
+  },
+  {
+    href: "/warehousing-returns",
+    label: "Overseas warehousing and returns",
+    description: "Overseas stock, FBA prep, returns",
+  },
+  {
+    href: "/customs-export-advisory",
+    label: "Export advisory and customs",
+    description: "Clear customs the first time",
+  },
+  {
+    href: "/personal-baggage",
+    label: "Personal baggage",
+    description: "Belongings for study, work or a move",
+  },
+] as const satisfies readonly {
+  href: Route;
+  label: string;
+  description: string;
+}[];
 
 export const featureLinks = [
-  { href: "/know-your-customer", label: "Know your customer (KYC)" },
-  { href: "/metric-conversion", label: "Metric conversion" },
-  { href: "/currency-calculator", label: "Currency calculator" },
-  { href: "/track", label: "Track a shipment" },
-  { href: "/raise-a-ticket", label: "Raise a ticket" },
-] as const satisfies readonly { href: Route; label: string }[];
+  {
+    href: "/know-your-customer",
+    label: "Know your customer (KYC)",
+    description: "Documents we need before you ship",
+  },
+  {
+    href: "/metric-conversion",
+    label: "Metric conversion",
+    description: "kg, lb, cm, inches, CBM and volumetric weight",
+  },
+  {
+    href: "/currency-calculator",
+    label: "Currency calculator",
+    description: "Convert invoice values to and from INR",
+  },
+  {
+    href: "/track",
+    label: "Track a shipment",
+    description: "AWB, container or M5C reference",
+  },
+  {
+    href: "/raise-a-ticket",
+    label: "Raise a ticket",
+    description: "Delays, damage, customs holds, billing",
+  },
+] as const satisfies readonly {
+  href: Route;
+  label: string;
+  description: string;
+}[];

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function WarehousingReturnsView() {
   return (
@@ -14,16 +16,18 @@ export function WarehousingReturnsView() {
             </nav>
             <h1>Stock closer to buyers. Bring returns home cheaper.</h1>
             <p className="lead">
-              Hold inventory in [the USA, UK and UAE] for faster local delivery,
-              prep stock for Amazon FBA, and consolidate international returns
-              instead of writing them off.
+              Explore overseas inventory storage for faster local delivery,
+              prepare stock for Amazon FBA, and consolidate international
+              returns instead of writing them off.
             </p>
             <div className="btn-row" style={{ marginTop: "24px" }}>
               <Link href="/get-a-quote" className="btn btn-primary">
                 Plan my overseas stock
               </Link>
               <a {...waProps} className="btn btn-onnavy">
-                WhatsApp the desk
+                {siteConfig.whatsappNumber
+                  ? "WhatsApp the desk"
+                  : "Email the desk"}
               </a>
             </div>
           </div>

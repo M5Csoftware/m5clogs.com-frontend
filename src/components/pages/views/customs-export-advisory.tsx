@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { LeadForm } from "@/components/forms/lead-form";

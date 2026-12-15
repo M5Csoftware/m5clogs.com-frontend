@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function ExpressDeliveryView() {
   return (
@@ -22,7 +24,9 @@ export function ExpressDeliveryView() {
               Get an express rate
             </Link>
             <a {...waProps} className="btn btn-onnavy">
-              WhatsApp the desk
+              {siteConfig.whatsappNumber
+                ? "WhatsApp the desk"
+                : "Email the desk"}
             </a>
           </div>
         </div>
@@ -189,8 +193,8 @@ export function ExpressDeliveryView() {
           <div className="form-card" data-reveal>
             <h3>Transit times</h3>
             <p>
-              Express usually takes [3 to 7] working days to major markets. Your
-              quote states the estimate for your destination.
+              Transit times vary by destination and service. Your quote states
+              the estimate for your shipment.
             </p>
             <Link href="/get-a-quote" className="btn btn-primary">
               Get an express rate

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function AirFreightView() {
   return (
@@ -23,7 +25,9 @@ export function AirFreightView() {
                 Get air freight rates
               </Link>
               <a {...waProps} className="btn btn-onnavy">
-                WhatsApp the freight desk
+                {siteConfig.whatsappNumber
+                  ? "WhatsApp the freight desk"
+                  : "Email the freight desk"}
               </a>
             </div>
           </div>
@@ -92,25 +96,25 @@ export function AirFreightView() {
               </li>
               <li>Export customs clearance at IGI Airport cargo terminal</li>
               <li>
-                Airline booking on direct and transit routes to [major hubs]
+                Airline booking on direct and transit routes to your destination
               </li>
               <li>
                 Door delivery and import clearance at destination on request
               </li>
               <li>
-                Dangerous goods and temperature-controlled handling [on
-                approval]
+                Dangerous goods and temperature-controlled handling, subject to
+                approval
               </li>
             </ul>
           </div>
           <div className="form-card" data-reveal>
-            <h3>Rate locks for regular shippers</h3>
+            <h3>Rates for regular shippers</h3>
             <p>
-              Commit to a monthly volume and we hold your air rate for the
-              quarter, so your price list stays stable.
+              Share your expected monthly volume and destination to discuss
+              available rate options for regular shipments.
             </p>
             <Link href="/get-a-quote" className="btn btn-primary">
-              Ask about rate locks
+              Request rate options
             </Link>
           </div>
         </div>
@@ -119,8 +123,8 @@ export function AirFreightView() {
         <div className="wrap">
           <h2>Flying cargo this month?</h2>
           <p>
-            Share weight, dimensions and destination. You&apos;ll get a
-            confirmed rate the same working day.
+            Share your weight, dimensions and destination to receive a quote
+            with available routing and rate options.
           </p>
           <div className="btn-row" style={{ marginTop: "24px" }}>
             <Link href="/get-a-quote" className="btn btn-light">

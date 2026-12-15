@@ -2,71 +2,79 @@ import Link from "next/link";
 import { HomeMotion } from "../motion";
 import { waProps, portals } from "../links";
 import { TrackForm } from "@/components/forms/track-form";
+import { siteConfig } from "@/lib/site-config";
 
 export function TrackView() {
   return (
-    <main id="main" className="m5c-page">
+    <main id="main">
       <HomeMotion />
       <section className="page-hero">
-        <div className="wrap">
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <Link href="/">Home</Link> › Track
+        <div className="container">
+          <nav aria-label="Breadcrumb" className="breadcrumbs">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span>Track</span>
           </nav>
           <h1>Track your shipment</h1>
-          <p className="lead">
+          <p className="page-lead">
             Enter an AWB, container number or M5C reference. You can track
             several at once, separated by commas.
           </p>
           <TrackForm />
         </div>
       </section>
-      <section>
-        <div className="wrap split">
+      <section className="content-section">
+        <div className="container split-layout">
           <div>
             <h2>What the statuses mean</h2>
-            <ul className="timeline">
+            <ul className="track-timeline">
               <li>
-                <b>Booked</b>
+                <strong>Booked</strong>
                 <br />
-                <span className="muted small">
+                <span className="small-note">
                   Shipment created; pickup scheduled.
                 </span>
               </li>
               <li>
-                <b>Picked up</b>
+                <strong>Picked up</strong>
                 <br />
-                <span className="muted small">
+                <span className="small-note">
                   Collected and on the way to the Dwarka hub.
                 </span>
               </li>
               <li>
-                <b>Export cleared</b> <span className="chip ok">✓ Cleared</span>
+                <strong>Export cleared</strong>{" "}
+                <span className="track-chip track-chip-ok">✓ Cleared</span>
                 <br />
-                <span className="muted small">
+                <span className="small-note">
                   Indian customs has given Let Export Order.
                 </span>
               </li>
               <li className="now">
-                <b>In transit</b>{" "}
-                <span className="chip transit">◷ In transit</span>
+                <strong>In transit</strong>{" "}
+                <span className="track-chip track-chip-transit">
+                  ◷ In transit
+                </span>
                 <br />
-                <span className="muted small">
+                <span className="small-note">
                   With the postal, express or freight carrier.
                 </span>
               </li>
               <li>
-                <b>Customs hold</b>{" "}
-                <span className="chip hold">⚠ Customs hold</span>
+                <strong>Customs hold</strong>{" "}
+                <span className="track-chip track-chip-hold">
+                  ⚠ Customs hold
+                </span>
                 <br />
-                <span className="muted small">
+                <span className="small-note">
                   Destination customs needs information. The desk will contact
                   you.
                 </span>
               </li>
               <li>
-                <b>Delivered</b>
+                <strong>Delivered</strong>
                 <br />
-                <span className="muted small">
+                <span className="small-note">
                   Proof of delivery available in the portal.
                 </span>
               </li>
@@ -78,12 +86,12 @@ export function TrackView() {
               Log in to the client portal for every shipment in one place,
               invoices and downloadable proof of delivery.
             </p>
-            <div className="btn-row">
+            <div className="button-row">
               <a
                 href={portals.ecom}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary"
+                className="button button-primary"
               >
                 E-commerce login
               </a>
@@ -91,15 +99,19 @@ export function TrackView() {
                 href={portals.courier}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-ghost"
+                className="button button-outline"
               >
                 Courier login
               </a>
             </div>
-            <p className="small muted" style={{ marginTop: "16px" }}>
+            <p className="small-note track-help">
               Problem with a shipment?{" "}
               <Link href="/raise-a-ticket">Raise a ticket</Link> or{" "}
-              <a {...waProps}>WhatsApp the desk</a>.
+              <a {...waProps}>
+                {siteConfig.whatsappNumber
+                  ? "WhatsApp the desk"
+                  : "Email the desk"}
+              </a>.
             </p>
           </div>
         </div>

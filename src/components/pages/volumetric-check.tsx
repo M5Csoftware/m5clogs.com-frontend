@@ -10,10 +10,11 @@ export function VolumetricCheck() {
   const kg = ready ? (+l * +w * +h) / 5000 : 0;
 
   return (
-    <div className="form-card" style={{ margin: "20px 0" }}>
-      <h3 style={{ fontSize: "1.05rem" }}>Volumetric weight check</h3>
-      <div className="dims" style={{ marginBottom: 10 }}>
+    <div className="form-card volumetric-check">
+      <h3>Volumetric weight check</h3>
+      <div className="dimensions-grid">
         <input
+          className="dim-input"
           aria-label="Length in cm"
           type="number"
           min="1"
@@ -23,6 +24,7 @@ export function VolumetricCheck() {
           onChange={(e) => setL(e.target.value)}
         />
         <input
+          className="dim-input"
           aria-label="Width in cm"
           type="number"
           min="1"
@@ -32,6 +34,7 @@ export function VolumetricCheck() {
           onChange={(e) => setW(e.target.value)}
         />
         <input
+          className="dim-input"
           aria-label="Height in cm"
           type="number"
           min="1"
@@ -41,11 +44,7 @@ export function VolumetricCheck() {
           onChange={(e) => setH(e.target.value)}
         />
       </div>
-      <p
-        className="data"
-        aria-live="polite"
-        style={{ margin: 0, color: "var(--navy)" }}
-      >
+      <p className="data" aria-live="polite">
         {ready
           ? `Volumetric weight: ${kg.toFixed(2)} kg`
           : "Enter a box size to see its volumetric weight."}

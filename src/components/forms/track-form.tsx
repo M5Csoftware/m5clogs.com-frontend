@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { siteConfig } from "@/lib/site-config";
 
 export function TrackForm() {
@@ -19,10 +20,12 @@ export function TrackForm() {
       return;
     }
 
-    const invalid = references.filter((item) => !/^[A-Za-z0-9-]{6,20}$/.test(item));
+    const invalid = references.filter(
+      (item) => !/^[A-Za-z0-9-]{6,20}$/.test(item),
+    );
     if (invalid.length) {
       setMessage(
-        `Check ${invalid.join(", ")}: references must be 6 to 20 letters, numbers or hyphens.`,
+        `Check ${invalid.join(", ")}: tracking numbers use 6 to 20 letters, digits or hyphens.`,
       );
       return;
     }
@@ -36,21 +39,27 @@ export function TrackForm() {
   }
 
   return (
-    <form className="track-form" onSubmit={handleSubmit}>
+    <form
+      className="track-form"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <label htmlFor="tracking-reference">Tracking number</label>
       <div className="track-form-row">
         <input
           autoComplete="off"
           id="tracking-reference"
+          name="ref"
           onChange={(event) => setReference(event.target.value)}
           placeholder="e.g. M5C123456, MSCU1234567"
+          aria-describedby="tracking-message"
           value={reference}
         />
         <button className="button button-primary" type="submit">
           Track
         </button>
       </div>
-      <p aria-live="polite" className="form-message">
+      <p aria-live="polite" className="form-message" id="tracking-message">
         {message}
       </p>
     </form>

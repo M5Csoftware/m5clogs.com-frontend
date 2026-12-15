@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function KnowYourCustomerView() {
   return (
@@ -73,7 +75,10 @@ export function KnowYourCustomerView() {
           <div>
             <h2>How to send your KYC</h2>
             <ul className="ticks">
-              <li>WhatsApp clear photos or PDFs to the export desk</li>
+              <li>
+                Send clear photos or PDFs to the export desk using an approved
+                channel
+              </li>
               <li>
                 Or email them to info@m5clogs.com with your name and mobile
               </li>
@@ -92,14 +97,20 @@ export function KnowYourCustomerView() {
               reply with the exact list.
             </p>
             <div className="btn-row">
-              <a {...waProps} className="btn btn-primary">
-                Send KYC on WhatsApp
-              </a>
+              {siteConfig.whatsappNumber && (
+                <a {...waProps} className="btn btn-primary">
+                  Send KYC on WhatsApp
+                </a>
+              )}
               <a
                 href="mailto:info@m5clogs.com?subject=KYC%20documents"
-                className="btn btn-ghost"
+                className={`btn ${
+                  siteConfig.whatsappNumber ? "btn-ghost" : "btn-primary"
+                }`}
               >
-                Email instead
+                {siteConfig.whatsappNumber
+                  ? "Email instead"
+                  : "Email KYC documents"}
               </a>
             </div>
           </div>

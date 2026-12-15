@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function PersonalBaggageView() {
   return (
@@ -21,7 +23,9 @@ export function PersonalBaggageView() {
               Get a baggage quote
             </Link>
             <a {...waProps} className="btn btn-onnavy">
-              WhatsApp the desk
+              {siteConfig.whatsappNumber
+                ? "WhatsApp the desk"
+                : "Email the desk"}
             </a>
           </div>
         </div>

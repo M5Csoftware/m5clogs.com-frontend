@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function EcommerceExportShippingView() {
   return (
@@ -19,21 +21,24 @@ export function EcommerceExportShippingView() {
               Ship your online orders worldwide, without customs surprises
             </h1>
             <p className="lead">
-              Postal and express shipping from India to [200+] countries, chosen
-              per order to protect your margin and your buyer&apos;s experience.
-              CSB-V, DDP and returns handled by a desk with 30+ years behind it.
+              Postal and express shipping from India to destinations worldwide,
+              chosen per order to protect your margin and your buyer&apos;s
+              experience. CSB-V, DDP and returns handled by a desk with 30+
+              years behind it.
             </p>
             <div className="btn-row" style={{ marginTop: "24px" }}>
               <Link href="/get-a-quote" className="btn btn-primary">
                 Get my e-commerce rates
               </Link>
               <a {...waProps} className="btn btn-onnavy">
-                Talk to the export desk on WhatsApp
+                {siteConfig.whatsappNumber
+                  ? "Talk to the export desk on WhatsApp"
+                  : "Email the export desk"}
               </a>
             </div>
             <p className="hero-note">
-              Trusted by 4,100+ Indian exporters. Rates from{" "}
-              <span className="data">[₹X/50 g]</span>.
+              Trusted by 4,100+ Indian exporters. Request a rate matched to
+              your parcel&apos;s weight and destination.
             </p>
           </div>
           <div aria-hidden="true">
@@ -156,7 +161,7 @@ export function EcommerceExportShippingView() {
                   fontSize="24"
                   fill="#1D1D1D"
                 >
-                  [₹ low]
+                  Quote
                 </text>
                 <text
                   x="40"
@@ -165,7 +170,7 @@ export function EcommerceExportShippingView() {
                   fontSize="12"
                   fill="#64748B"
                 >
-                  7–20 days
+                  By destination
                 </text>
                 <rect
                   x="190"
@@ -192,7 +197,7 @@ export function EcommerceExportShippingView() {
                   fontSize="24"
                   fill="#E92147"
                 >
-                  [₹ high]
+                  Quote
                 </text>
                 <text
                   x="210"
@@ -201,7 +206,7 @@ export function EcommerceExportShippingView() {
                   fontSize="12"
                   fill="#A6A6A6"
                 >
-                  3–7 days
+                  By destination
                 </text>
               </svg>
             </div>
@@ -442,8 +447,8 @@ export function EcommerceExportShippingView() {
               </div>
               <h3>We pick up and weigh</h3>
               <p>
-                Same-day pickup across Delhi NCR for orders booked by [1 pm].
-                You see actual vs volumetric weight.
+                Pickup can be arranged across Delhi NCR for booked orders. You
+                see actual vs volumetric weight.
               </p>
             </li>
             <li>
@@ -494,30 +499,35 @@ export function EcommerceExportShippingView() {
         <div className="wrap">
           <h2 id="ec-price">Know your price before you pack</h2>
           <p>
-            Starting rates for the most-shipped lanes. Use the calculator for
-            your exact parcel.
+            Rates depend on your parcel&apos;s weight, dimensions and
+            destination. Use the calculator to get a quote for your shipment.
           </p>
           <div className="rates">
             <div className="rate" data-reveal>
               <h3>Postal e-commerce</h3>
-              <div className="price data">[₹X / 50 g]</div>
-              <p>Parcels up to 2 kg · [7–20 working days]</p>
+              <div className="price data">Request a quote</div>
+              <p>Parcels up to 2 kg · transit confirmed by destination</p>
             </div>
             <div className="rate" data-reveal>
               <h3>Express economy</h3>
-              <div className="price data">[₹Y / 500 g]</div>
-              <p>0.5–10 kg, reliable tracking · [5–9 working days]</p>
+              <div className="price data">Request a quote</div>
+              <p>
+                0.5–10 kg · reliable tracking · transit confirmed by
+                destination
+              </p>
             </div>
             <div className="rate" data-reveal>
               <h3>Express priority</h3>
-              <div className="price data">[₹Z / 500 g]</div>
-              <p>Urgent and high-value orders · [3–5 working days]</p>
+              <div className="price data">Request a quote</div>
+              <p>
+                Urgent and high-value orders · transit confirmed by destination
+              </p>
             </div>
           </div>
           <p className="small" style={{ color: "#A6A6A6" }}>
             Rates exclude GST and destination duties. Volumetric weight applies
-            (L × W × H in cm ÷ 5,000) and is shown on every quote. No hidden
-            handling fees.
+            (L × W × H in cm ÷ 5,000) and appears on each quote; any other
+            applicable charges are listed there.
           </p>
           <div className="btn-row">
             <Link href="/get-a-quote" className="btn btn-light">
@@ -601,13 +611,13 @@ export function EcommerceExportShippingView() {
                   <th scope="row">Pickup from your premises</th>
                   <td className="them">Yes</td>
                   <td className="them">Drop at post office</td>
-                  <td className="us">Yes, Delhi NCR [and partner cities]</td>
+                  <td className="us">Yes, Delhi NCR</td>
                 </tr>
                 <tr>
                   <th scope="row">Named contact when something breaks</th>
                   <td className="them">Ticket queue</td>
                   <td className="them">Counter staff</td>
-                  <td className="us">Export desk on WhatsApp</td>
+                  <td className="us">Direct contact with the export desk</td>
                 </tr>
               </tbody>
             </table>
@@ -626,7 +636,7 @@ export function EcommerceExportShippingView() {
               </summary>
               <p>
                 Yes. Upload or sync your orders and we pick up, file customs and
-                deliver to [200+] countries by postal or express.
+                deliver to major destinations worldwide by postal or express.
               </p>
             </details>
             <details data-reveal>
@@ -654,8 +664,9 @@ export function EcommerceExportShippingView() {
                 Can I offer free international shipping on my store?
               </summary>
               <p>
-                Yes. Use our starting rates to build shipping into your product
-                price, and choose DDP so buyers pay nothing extra at delivery.
+                Yes. Use your confirmed shipping quote to build shipping into
+                your product price, and choose DDP so buyers pay nothing extra
+                at delivery.
               </p>
             </details>
             <details data-reveal>
@@ -678,17 +689,19 @@ export function EcommerceExportShippingView() {
       </section>
       <section className="cta-band">
         <div className="wrap">
-          <h2>Your next international order could cost less to ship.</h2>
+          <h2>Find the right shipping route for your next order.</h2>
           <p>
-            Send us one month of order data and we&apos;ll show you what
-            you&apos;d save by routing smarter. Free, no commitment.
+            Share your parcel details and destination to get an e-commerce
+            shipping quote with available route options.
           </p>
           <div className="btn-row" style={{ marginTop: "24px" }}>
             <Link href="/get-a-quote" className="btn btn-light">
-              Get my savings estimate
+              Get my e-commerce rates
             </Link>
             <a {...waProps} className="btn btn-onnavy">
-              WhatsApp the export desk
+              {siteConfig.whatsappNumber
+                ? "WhatsApp the export desk"
+                : "Email the export desk"}
             </a>
           </div>
         </div>

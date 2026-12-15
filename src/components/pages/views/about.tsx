@@ -1,26 +1,29 @@
 import Link from "next/link";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { siteConfig } from "@/lib/site-config";
 
 export function AboutView() {
   return (
-    <main id="main" className="m5c-page">
+    <main id="main" className="about-page">
       <HomeMotion />
       <section className="page-hero">
-        <div className="wrap">
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <Link href="/">Home</Link> › About
+        <div className="container">
+          <nav aria-label="Breadcrumb" className="breadcrumbs">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span>About</span>
           </nav>
           <h1>Three decades of express and freight, built into one company</h1>
-          <p className="lead">
+          <p className="page-lead">
             Founded in 2023 on 30 years of industry experience, M5C Logistics
             connects Indian businesses with five major overseas markets, backed
             by 300+ professionals in India and abroad.
           </p>
         </div>
       </section>
-      <section className="tight about-stats-wrap">
-        <div className="wrap">
+      <section className="about-stats-wrap">
+        <div className="container">
           <div className="about-stats" role="list">
             <div role="listitem" data-reveal>
               <b>30</b>
@@ -41,8 +44,8 @@ export function AboutView() {
           </div>
         </div>
       </section>
-      <section aria-labelledby="story-h">
-        <div className="wrap story">
+      <section aria-labelledby="story-h" className="content-section">
+        <div className="container story">
           <div className="story-text">
             <h2 id="story-h">Our story</h2>
             <p>
@@ -78,11 +81,14 @@ export function AboutView() {
           </aside>
         </div>
       </section>
-      <section className="tight" aria-labelledby="ops-h">
-        <div className="wrap">
-          <div className="sec-head" data-reveal>
+      <section
+        aria-labelledby="ops-h"
+        className="content-section about-operations"
+      >
+        <div className="container">
+          <div className="section-heading" data-reveal>
             <h2 id="ops-h">Inside our operations</h2>
-            <p className="lead">
+            <p>
               From the cargo terminal to the customs desk, every step is handled
               by our own team.
             </p>
@@ -287,11 +293,14 @@ export function AboutView() {
           </div>
         </div>
       </section>
-      <section className="bg-paper" aria-labelledby="lead-h">
-        <div className="wrap">
-          <div className="sec-head" data-reveal>
+      <section
+        aria-labelledby="lead-h"
+        className="content-section surface-section"
+      >
+        <div className="container">
+          <div className="section-heading" data-reveal>
             <h2 id="lead-h">Leadership</h2>
-            <p className="lead">
+            <p>
               Long industry experience, with hands-on management of every lane.
             </p>
           </div>
@@ -328,9 +337,12 @@ export function AboutView() {
           </div>
         </div>
       </section>
-      <section className="bg-navy" aria-labelledby="reach-h">
-        <div className="wrap">
-          <div className="sec-head" data-reveal>
+      <section
+        aria-labelledby="reach-h"
+        className="content-section dark-section about-reach"
+      >
+        <div className="container">
+          <div className="section-heading" data-reveal>
             <h2 id="reach-h">Global reach</h2>
             <p>
               Exports from India to five major markets, plus an imports lane
@@ -382,9 +394,12 @@ export function AboutView() {
           </div>
         </div>
       </section>
-      <section aria-labelledby="believe-h">
-        <div className="wrap">
-          <div className="sec-head" data-reveal>
+      <section
+        aria-labelledby="believe-h"
+        className="content-section about-values-section"
+      >
+        <div className="container">
+          <div className="section-heading" data-reveal>
             <h2 id="believe-h">What we believe</h2>
           </div>
           <div className="values">
@@ -419,19 +434,23 @@ export function AboutView() {
           </div>
         </div>
       </section>
-      <section className="cta-band">
-        <div className="wrap">
-          <h2>Talk to the team behind M5C.</h2>
-          <p>
-            Exporters in Delhi NCR are welcome at our Dwarka facility. Book a
-            visit or a call with the desk.
-          </p>
-          <div className="btn-row" style={{ marginTop: "24px" }}>
-            <Link href="/contact" className="btn btn-light">
+      <section className="cta-section">
+        <div className="container cta-content">
+          <div>
+            <h2>Talk to the team behind M5C.</h2>
+            <p>
+              Exporters in Delhi NCR are welcome at our Dwarka facility. Book a
+              visit or a call with the desk.
+            </p>
+          </div>
+          <div className="button-row">
+            <Link href="/contact" className="button button-light">
               Contact the desk
             </Link>
-            <a {...waProps} className="btn btn-onnavy">
-              WhatsApp the desk
+            <a {...waProps} className="button button-on-dark">
+              {siteConfig.whatsappNumber
+                ? "WhatsApp the desk"
+                : "Email the desk"}
             </a>
           </div>
         </div>

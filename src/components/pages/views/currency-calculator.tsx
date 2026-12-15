@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { CurrencyCalculator } from "@/components/forms/calculators";
 

@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import { featureLinks, serviceLinks } from "@/lib/site-config";
 
-type DropdownItem = { href: Route; label: string };
+type DropdownItem = { href: Route; label: string; description?: string };
 
 function Dropdown({
   label,
@@ -25,15 +25,23 @@ function Dropdown({
         type="button"
         className="nav-dropdown-trigger"
         aria-expanded={isOpen}
+        aria-haspopup="true"
         onClick={onToggle}
       >
         {label}
       </button>
       {isOpen && (
-        <div className="dropdown-panel">
+        <div
+          className={
+            label === "Features"
+              ? "dropdown-panel feature-dropdown-panel"
+              : "dropdown-panel service-dropdown-panel"
+          }
+        >
           {items.map((item) => (
             <Link href={item.href} key={item.href} onClick={onToggle}>
               {item.label}
+              {item.description && <span>{item.description}</span>}
             </Link>
           ))}
         </div>
