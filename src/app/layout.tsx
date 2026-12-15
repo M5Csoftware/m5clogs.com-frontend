@@ -22,6 +22,9 @@ export const metadata: Metadata = {
     template: "%s | M5C Logistics",
   },
   description: siteConfig.description,
+  icons: {
+    icon: "/logo.svg",
+  },
   openGraph: {
     title: "M5C Logistics – Export smarter, not just faster",
     description:
