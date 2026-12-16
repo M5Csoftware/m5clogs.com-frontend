@@ -262,7 +262,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="proof-strip">
+      {/* <section className="proof-strip">
         <div className="container proof-content">
           <span>We ship orders from</span>
           <strong>Shopify</strong>
@@ -271,7 +271,7 @@ export function HomePage() {
           <strong>eBay</strong>
           <strong>WooCommerce</strong>
         </div>
-      </section>
+      </section> */}
 
       {/* ---------- Destinations marquee ---------- */}
       <div className="marquee" aria-label="Popular destinations from India">
