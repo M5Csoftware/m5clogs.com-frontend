@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
+import { api } from "@/lib/api";
 
 type LeadFormProps = {
   kind: "contact" | "health-check";
@@ -12,7 +13,15 @@ type LeadFormProps = {
 export function LeadForm({ kind }: LeadFormProps) {
   const [message, setMessage] = useState("");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
+  const [showToast, setShowToast] = useState(false);
   const isHealthCheck = kind === "health-check";
+
+  useEffect(() => {
+    if (!showToast) return;
+
+    const timeout = window.setTimeout(() => setShowToast(false), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [showToast]);
 
   function fieldClass(name: string, full = false) {
     return [
@@ -28,9 +37,28 @@ export function LeadForm({ kind }: LeadFormProps) {
     setInvalidFields((current) => current.filter((field) => field !== name));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Fallback: WhatsApp or mailto (unchanged behavior)
+  function fallbackSend(details: string, subject: string) {
+    if (!isHealthCheck && siteConfig.whatsappNumber) {
+      setMessage("Opening WhatsApp so you can send this to the export desk.");
+      window.open(
+        `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(details)}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+      return;
+    }
+    setMessage(
+      "Your email app will open with your request. The enquiry is sent only after you send the email.",
+    );
+    window.location.href = `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(details)}`;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+
+    // --- Validation (unchanged) ---
     if (!isHealthCheck) {
       const requiredFields = Array.from(
         form.querySelectorAll<
@@ -56,6 +84,7 @@ export function LeadForm({ kind }: LeadFormProps) {
       }
     }
 
+    // --- Collect form data (unchanged logic) ---
     const data = new FormData(form);
     const details = [
       `${isHealthCheck ? "Export health check" : "Website enquiry"} from m5clogs.com`,
@@ -67,28 +96,53 @@ export function LeadForm({ kind }: LeadFormProps) {
       ? "Export health check request"
       : "Website enquiry";
 
-    if (!isHealthCheck && siteConfig.whatsappNumber) {
-      setMessage("Opening WhatsApp so you can send this to the export desk.");
-      window.open(
-        `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(details)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
-      return;
-    }
+    // --- NEW: try the backend first ---
+    setMessage("Sending your message…");
 
-    setMessage(
-      "Your email app will open with your request. The enquiry is sent only after you send the email.",
-    );
-    window.location.href = `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(details)}`;
+    const payload = {
+      kind,
+      name: String(data.get("name") ?? "").trim(),
+      phone: String(data.get("phone") ?? "").trim(),
+      email: String(data.get("email") ?? "").trim() || undefined,
+      topic: String(data.get("topic") ?? "").trim() || undefined,
+      product: String(data.get("product") ?? "").trim() || undefined,
+      message: String(data.get("message") ?? "").trim() || undefined,
+      consent: Boolean(data.get("consent")),
+    };
+
+    try {
+      await api.submitContact(payload);
+      form.reset();
+      setShowToast(true);
+      setMessage(
+        isHealthCheck
+          ? "Thanks — your health check request is in. We'll be in touch shortly."
+          : "Thanks — your message is in. We'll reply during working hours.",
+      );
+      return; // success: do NOT open WhatsApp/mailto
+    } catch (err) {
+      // Backend failed or unreachable → keep the existing fallback behavior
+      console.warn("Contact API failed, falling back:", err);
+      fallbackSend(details, subject);
+    }
   }
 
   return (
-    <form
-      className="form-card"
-      noValidate={!isHealthCheck}
-      onSubmit={handleSubmit}
-    >
+    <>
+      {showToast && (
+        <div aria-live="polite" className="lead-form-toast" role="status">
+          <span aria-hidden="true">✓</span>
+          <div>
+            <strong>Form submitted successfully</strong>
+            <p>Thank you. Our team will contact you shortly.</p>
+          </div>
+        </div>
+      )}
+      <form
+        className="form-card"
+        noValidate={!isHealthCheck}
+        onSubmit={handleSubmit}
+      >
       <h3>{isHealthCheck ? "Book my health check" : "Send a message"}</h3>
       <div className="form-grid">
         <div className={fieldClass("name")}>
@@ -100,9 +154,7 @@ export function LeadForm({ kind }: LeadFormProps) {
             onChange={() => clearFieldError("name")}
             required
           />
-          {!isHealthCheck && (
-            <p className="field-error">Enter your name.</p>
-          )}
+          {!isHealthCheck && <p className="field-error">Enter your name.</p>}
         </div>
         <div className={fieldClass("phone")}>
           <label htmlFor="lead-phone">Mobile number</label>
@@ -195,6 +247,7 @@ export function LeadForm({ kind }: LeadFormProps) {
       <p aria-live="polite" className="form-message">
         {message}
       </p>
-    </form>
+      </form>
+    </>
   );
 }
