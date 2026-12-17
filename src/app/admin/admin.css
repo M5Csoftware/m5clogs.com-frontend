@@ -455,7 +455,43 @@ body:has(.admin-shell) > .floating-contact {
   outline: 3px solid rgb(233 33 71 / 14%);
 }
 
-.admin-login-form button {
+.admin-password-field {
+  position: relative;
+}
+
+.admin-password-field input {
+  padding-right: 48px;
+}
+
+.admin-password-field button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--admin-muted);
+  cursor: pointer;
+}
+
+.admin-password-field button:hover {
+  color: var(--admin-ink);
+}
+
+.admin-password-field svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.admin-login-form > button {
   height: 48px;
   border: 0;
   border-radius: 8px;
@@ -465,7 +501,7 @@ body:has(.admin-shell) > .floating-contact {
   font-weight: 800;
 }
 
-.admin-login-form button:hover {
+.admin-login-form > button:hover {
   background: #c9183a;
 }
 

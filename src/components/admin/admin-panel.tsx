@@ -19,6 +19,7 @@ export function AdminPanel() {
   const [authenticated, setAuthenticated] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [view, setView] = useState<AdminView>("Dashboard");
   const [adminName, setAdminName] = useState("Administrator");
@@ -145,14 +146,33 @@ export function AdminPanel() {
               required
             />
             <label htmlFor="admin-password">Password</label>
-            <input
-              autoComplete="current-password"
-              id="admin-password"
-              name="password"
-              placeholder="Enter password"
-              required
-              type="password"
-            />
+            <div className="admin-password-field">
+              <input
+                autoComplete="current-password"
+                id="admin-password"
+                name="password"
+                placeholder="Enter password"
+                required
+                type={showPassword ? "text" : "password"}
+              />
+              <button
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+                type="button"
+              >
+                {showPassword ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3l18 18M10.6 10.7a2 2 0 002.7 2.7M9.9 4.2A10.8 10.8 0 0112 4c5.5 0 9.5 5.3 9.5 8 0 1.1-.7 2.7-1.8 4.1M6.2 6.2C3.9 7.8 2.5 10.2 2.5 12c0 2.7 4 8 9.5 8 1.2 0 2.4-.3 3.5-.8" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12c0-2.7 4-8 9.5-8s9.5 5.3 9.5 8-4 8-9.5 8-9.5-5.3-9.5-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
             {error && (
               <p className="admin-login-error" role="alert">
                 {error}
