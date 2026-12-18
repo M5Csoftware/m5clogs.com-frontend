@@ -1,5 +1,3 @@
-import { API_URL } from "./api-url";
-
 const TOKEN_KEY = "m5c-admin-token";
 
 export function getToken() {
@@ -15,7 +13,7 @@ export function clearToken() {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(path, {
     ...init,
     headers: {
       "Content-Type": "application/json",
