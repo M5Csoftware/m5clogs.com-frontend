@@ -6,24 +6,41 @@ import Link from "next/link";
 import type { Route } from "next";
 import { featureLinks, serviceLinks } from "@/lib/site-config";
 
-type DropdownItem = { href: Route; label: string; description?: string };
+type DropdownItem = {
+  href: Route | string;
+  label: string;
+  description?: string;
+};
+
+const loginLinks = [
+  {
+    href: "https://portal.m5clogs.com/",
+    label: "Courier login",
+  },
+  {
+    href: "https://ecom.m5clogs.com/account/login",
+    label: "E-commerce login",
+  },
+] satisfies readonly DropdownItem[];
 
 function Dropdown({
   label,
   items,
   isOpen,
   onToggle,
+  triggerClassName,
 }: {
   label: string;
   items: readonly DropdownItem[];
   isOpen: boolean;
   onToggle: () => void;
+  triggerClassName?: string;
 }) {
   return (
     <div className="nav-dropdown">
       <button
         type="button"
-        className="nav-dropdown-trigger"
+        className={`nav-dropdown-trigger${triggerClassName ? ` ${triggerClassName}` : ""}`}
         aria-expanded={isOpen}
         aria-haspopup="true"
         onClick={onToggle}
@@ -38,12 +55,19 @@ function Dropdown({
               : "dropdown-panel service-dropdown-panel"
           }
         >
-          {items.map((item) => (
-            <Link href={item.href} key={item.href} onClick={onToggle}>
-              {item.label}
-              {item.description && <span>{item.description}</span>}
-            </Link>
-          ))}
+          {items.map((item) =>
+            item.href.startsWith("http") ? (
+              <a href={item.href} key={item.href} onClick={onToggle}>
+                {item.label}
+                {item.description && <span>{item.description}</span>}
+              </a>
+            ) : (
+              <Link href={item.href} key={item.href} onClick={onToggle}>
+                {item.label}
+                {item.description && <span>{item.description}</span>}
+              </Link>
+            ),
+          )}
         </div>
       )}
     </div>
@@ -112,7 +136,14 @@ export function SiteHeader() {
                 <Link className="text-link" href="/track">
                   Track
                 </Link>
-                <Link className="button button-primary" href="/get-a-quote">
+                <Dropdown
+                  label="Login"
+                  items={loginLinks}
+                  isOpen={openDropdown === "login-mobile"}
+                  onToggle={() => toggle("login-mobile")}
+                  triggerClassName="button button-primary"
+                />
+                <Link className="text-link" href="/get-a-quote">
                   Get a quote
                 </Link>
               </div>
@@ -136,15 +167,22 @@ export function SiteHeader() {
             <Link href="/ecommerce-export-shipping">Pricing</Link>
             <Link href="/about">About</Link>
             <Link href="/contact">Contact</Link>
-          </div>
-
-          <div className="desktop-actions">
             <Link className="text-link" href="/track">
               Track
             </Link>
-            <Link className="button button-primary" href="/get-a-quote">
+            <Link className="text-link" href="/get-a-quote">
               Get a quote
             </Link>
+          </div>
+
+          <div className="desktop-actions">
+            <Dropdown
+              label="Login"
+              items={loginLinks}
+              isOpen={openDropdown === "login"}
+              onToggle={() => toggle("login")}
+              triggerClassName="button button-primary"
+            />
           </div>
         </nav>
       </div>

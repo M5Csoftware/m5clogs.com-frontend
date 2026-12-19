@@ -3025,6 +3025,23 @@ a {
   border: 0;
   box-shadow: none;
 }
+
+.nav-dropdown-trigger.button-primary {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+  background: var(--brand);
+  color: white;
+  font-weight: 700;
+}
+
+.nav-dropdown-trigger.button-primary:hover,
+.nav-dropdown-trigger.button-primary[aria-expanded="true"] {
+  background: var(--brand-dark);
+  color: white;
+}
+
 /* ===== Volumetric check inputs ===== */
 .volumetric-check {
   margin: 24px 0 28px;
