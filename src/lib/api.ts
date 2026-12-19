@@ -60,6 +60,38 @@ export type ContactItem = {
   createdAt: string;
 };
 
+export type QuoteRequestItem = {
+  _id: string;
+  reference: string;
+  businessType: "business" | "sole-proprietor";
+  name: string;
+  businessName?: string;
+  phone: string;
+  email?: string;
+  gstNumber?: string;
+  mode: "parcel" | "air" | "sea";
+  destinationCode: string;
+  destination: string;
+  weight: number;
+  length?: number;
+  width?: number;
+  height?: number;
+  volumetricWeight: number;
+  chargeableWeight: number;
+  product: string;
+  quantity?: string;
+  monthlyVolume?: string;
+  pickupCity?: string;
+  notes?: string;
+  consent?: boolean;
+  status: "new" | "verified" | "contacted" | "converted" | "closed";
+  salesNotes?: string;
+  verifiedBy?: string;
+  verifiedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export const api = {
   login: (id: string, password: string) =>
     request<{
@@ -87,4 +119,34 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ status }),
     }),
+
+  // ---------- Quote requests ----------
+  submitQuote: (payload: Record<string, unknown>) =>
+    request<{ ok: boolean; id: string; reference: string }>("/api/quotes", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  quotes: (status?: string) =>
+    request<{ items: QuoteRequestItem[] }>(
+      `/api/quotes${status ? `?status=${status}` : ""}`,
+    ),
+
+  quote: (id: string) => request<QuoteRequestItem>(`/api/quotes/${id}`),
+
+  updateQuote: (
+    id: string,
+    body: {
+      status?: QuoteRequestItem["status"];
+      salesNotes?: string;
+      verifiedBy?: string;
+    },
+  ) =>
+    request<QuoteRequestItem>(`/api/quotes/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+
+  deleteQuote: (id: string) =>
+    request<{ ok: boolean }>(`/api/quotes/${id}`, { method: "DELETE" }),
 };

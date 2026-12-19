@@ -2,6 +2,7 @@
 
 export type AdminView =
   | "Dashboard"
+  | "Quotes"
   | "Contacts"
   | "Shipments"
   | "Tickets"
@@ -16,6 +17,7 @@ type AdminSidebarProps = {
 
 export const adminSidebarItems: { label: AdminView; icon: string }[] = [
   { label: "Dashboard", icon: "⌂" },
+  { label: "Quotes", icon: "₹" },
   { label: "Contacts", icon: "✉" },
   { label: "Shipments", icon: "◇" },
   { label: "Tickets", icon: "◫" },

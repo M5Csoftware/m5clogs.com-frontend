@@ -12,6 +12,7 @@ import {
   type ProgressItem,
   type Shipment,
   type ContactItem,
+  type QuoteRequestItem,
 } from "@/lib/api";
 
 export function AdminPanel() {
@@ -29,6 +30,11 @@ export function AdminPanel() {
   const [progress, setProgress] = useState<ProgressItem[]>([]);
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [contacts, setContacts] = useState<ContactItem[]>([]);
+  const [quotes, setQuotes] = useState<QuoteRequestItem[]>([]);
+  const [selectedQuote, setSelectedQuote] = useState<QuoteRequestItem | null>(
+    null,
+  );
+  const [salesNoteDraft, setSalesNoteDraft] = useState("");
 
   // Restore session on mount
   useEffect(() => {
@@ -53,15 +59,17 @@ export function AdminPanel() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, sh, ct] = await Promise.all([
+      const [s, sh, ct, q] = await Promise.all([
         api.stats(),
         api.shipments(),
         api.contacts(),
+        api.quotes(),
       ]);
       setStats(s.cards);
       setProgress(s.progress);
       setShipments(sh.items);
       setContacts(ct.items);
+      setQuotes(q.items);
     } catch (e) {
       console.error(e);
     } finally {
@@ -95,6 +103,8 @@ export function AdminPanel() {
     setProgress([]);
     setShipments([]);
     setContacts([]);
+    setQuotes([]);
+    setSelectedQuote(null);
     setView("Dashboard");
   }
 
@@ -112,6 +122,30 @@ export function AdminPanel() {
       console.error(e);
       loadAll(); // reload to resync on failure
     }
+  }
+
+  async function updateQuote(
+    id: string,
+    body: { status?: QuoteRequestItem["status"]; salesNotes?: string },
+  ) {
+    // optimistic update
+    setQuotes((prev) =>
+      prev.map((q) => (q._id === id ? { ...q, ...body } : q)),
+    );
+    setSelectedQuote((prev) =>
+      prev && prev._id === id ? { ...prev, ...body } : prev,
+    );
+    try {
+      await api.updateQuote(id, { ...body, verifiedBy: adminName });
+    } catch (e) {
+      console.error(e);
+      loadAll(); // reload to resync on failure
+    }
+  }
+
+  function openQuote(q: QuoteRequestItem) {
+    setSelectedQuote(q);
+    setSalesNoteDraft(q.salesNotes ?? "");
   }
 
   if (!checked) return null;
@@ -313,6 +347,288 @@ export function AdminPanel() {
           </>
         )}
 
+        {view === "Quotes" && (
+          <>
+            <section
+              className="admin-card admin-shipments"
+              style={{ marginTop: "1.5rem" }}
+            >
+              <div className="admin-card-heading">
+                <div>
+                  <h2>Quote requests</h2>
+                  <p>
+                    {quotes.length} total — verify details, then contact for
+                    slab &amp; bulk rates
+                  </p>
+                </div>
+                <button type="button" onClick={loadAll}>
+                  Refresh
+                </button>
+              </div>
+
+              <div className="admin-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Type</th>
+                      <th>Customer</th>
+                      <th>GST</th>
+                      <th>Shipment</th>
+                      <th>Weight</th>
+                      <th>Volume</th>
+                      <th>Status</th>
+                      <th>Received</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {quotes.map((q) => (
+                      <tr key={q._id}>
+                        <td>
+                          <strong>{q.reference}</strong>
+                        </td>
+                        <td>
+                          <span className={`admin-status ${q.businessType}`}>
+                            {q.businessType === "business"
+                              ? "Business"
+                              : "Sole prop."}
+                          </span>
+                        </td>
+                        <td>
+                          <strong>{q.name}</strong>
+                          {q.businessName && (
+                            <>
+                              <br />
+                              <small>{q.businessName}</small>
+                            </>
+                          )}
+                          <br />
+                          <small>{q.phone}</small>
+                          {q.email && (
+                            <>
+                              <br />
+                              <small>{q.email}</small>
+                            </>
+                          )}
+                        </td>
+                        <td>{q.gstNumber || "—"}</td>
+                        <td>
+                          {q.product}
+                          <br />
+                          <small>
+                            {q.mode} → {q.destination}
+                          </small>
+                        </td>
+                        <td>
+                          {q.weight.toFixed(2)} kg
+                          <br />
+                          <small>chg. {q.chargeableWeight.toFixed(2)} kg</small>
+                        </td>
+                        <td>{q.monthlyVolume || "—"}</td>
+                        <td>
+                          <select
+                            aria-label="Quote status"
+                            value={q.status}
+                            onChange={(e) =>
+                              updateQuote(q._id, {
+                                status: e.target
+                                  .value as QuoteRequestItem["status"],
+                              })
+                            }
+                          >
+                            <option value="new">new</option>
+                            <option value="verified">verified</option>
+                            <option value="contacted">contacted</option>
+                            <option value="converted">converted</option>
+                            <option value="closed">closed</option>
+                          </select>
+                        </td>
+                        <td>{new Date(q.createdAt).toLocaleString()}</td>
+                        <td>
+                          <button type="button" onClick={() => openQuote(q)}>
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {quotes.length === 0 && !loading && (
+                      <tr>
+                        <td
+                          colSpan={10}
+                          style={{ textAlign: "center", padding: "1rem" }}
+                        >
+                          No quote requests yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {selectedQuote && (
+              <section
+                className="admin-card"
+                style={{
+                  marginTop: "1.25rem",
+                  padding: "1.25rem",
+                  border: "1px solid rgba(0,0,0,.08)",
+                }}
+              >
+                <div className="admin-card-heading">
+                  <div>
+                    <h2>Verify — {selectedQuote.reference}</h2>
+                    <p>
+                      {selectedQuote.businessType === "business"
+                        ? "Business owner"
+                        : "Sole proprietor"}{" "}
+                      · {selectedQuote.name}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setSelectedQuote(null)}>
+                    Close
+                  </button>
+                </div>
+
+                <dl
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                    gap: "0.75rem",
+                    margin: "1rem 0",
+                  }}
+                >
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>{selectedQuote.phone}</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{selectedQuote.email || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>GST</dt>
+                    <dd>{selectedQuote.gstNumber || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Mode / route</dt>
+                    <dd>
+                      {selectedQuote.mode} → {selectedQuote.destination}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Weight</dt>
+                    <dd>
+                      {selectedQuote.weight.toFixed(2)} kg
+                      {selectedQuote.volumetricWeight > 0 && (
+                        <>
+                          {" "}
+                          / vol. {selectedQuote.volumetricWeight.toFixed(2)} kg
+                        </>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Chargeable</dt>
+                    <dd>{selectedQuote.chargeableWeight.toFixed(2)} kg</dd>
+                  </div>
+                  <div>
+                    <dt>Product</dt>
+                    <dd>
+                      {selectedQuote.product}
+                      {selectedQuote.quantity
+                        ? ` · ${selectedQuote.quantity}`
+                        : ""}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Monthly volume</dt>
+                    <dd>{selectedQuote.monthlyVolume || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Pickup city</dt>
+                    <dd>{selectedQuote.pickupCity || "—"}</dd>
+                  </div>
+                  {selectedQuote.notes && (
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <dt>Customer notes</dt>
+                      <dd style={{ whiteSpace: "pre-wrap" }}>
+                        {selectedQuote.notes}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+
+                <label htmlFor="sales-notes">
+                  <strong>Sales notes</strong>
+                </label>
+                <textarea
+                  id="sales-notes"
+                  rows={3}
+                  style={{ width: "100%", marginTop: "0.35rem" }}
+                  placeholder="Verified dimensions, slab applied, follow-up date…"
+                  value={salesNoteDraft}
+                  onChange={(e) => setSalesNoteDraft(e.target.value)}
+                />
+
+                <div
+                  className="button-row"
+                  style={{
+                    marginTop: "0.75rem",
+                    display: "flex",
+                    gap: "0.5rem",
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="button button-outline"
+                    onClick={() =>
+                      updateQuote(selectedQuote._id, {
+                        status: "verified",
+                        salesNotes: salesNoteDraft,
+                      })
+                    }
+                  >
+                    Mark verified
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() =>
+                      updateQuote(selectedQuote._id, {
+                        status: "contacted",
+                        salesNotes: salesNoteDraft,
+                      })
+                    }
+                  >
+                    Mark contacted
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-outline"
+                    onClick={() =>
+                      updateQuote(selectedQuote._id, {
+                        salesNotes: salesNoteDraft,
+                      })
+                    }
+                  >
+                    Save notes
+                  </button>
+                  {selectedQuote.phone && (
+                    <a
+                      className="button button-outline"
+                      href={`tel:${selectedQuote.phone}`}
+                    >
+                      Call customer
+                    </a>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
         {view === "Contacts" && (
           <section
             className="admin-card admin-shipments"
@@ -435,7 +751,9 @@ export function AdminPanel() {
                       <td>{s.destination}</td>
                       <td>
                         <span
-                          className={`admin-status ${s.status.toLowerCase().replace(/\s+/g, "-")}`}
+                          className={`admin-status ${s.status
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")}`}
                         >
                           {s.status}
                         </span>
