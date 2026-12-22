@@ -4,30 +4,35 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
+import { api } from "@/lib/api";
 
-type TicketField =
-  | "name"
-  | "phone"
-  | "email"
-  | "issue"
-  | "details"
-  | "consent";
+type TicketField = "name" | "phone" | "email" | "issue" | "details" | "consent";
 
 type TicketErrors = Partial<Record<TicketField, string>>;
 
+type TicketSuccess = {
+  reference: string;
+  summary: string;
+};
+
 export function SupportTicketForm() {
   const [errors, setErrors] = useState<TicketErrors>({});
-  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [success, setSuccess] = useState<TicketSuccess | null>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSubmitError("");
 
     const form = event.currentTarget;
     const data = new FormData(form);
     const name = String(data.get("name") ?? "").trim();
     const phone = String(data.get("phone") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
+    const reference = String(data.get("reference") ?? "").trim();
     const issue = String(data.get("issue") ?? "").trim();
+    const priority = String(data.get("priority") ?? "Normal");
     const details = String(data.get("details") ?? "").trim();
     const emailField = form.elements.namedItem("email");
     const emailIsValid =
@@ -42,7 +47,8 @@ export function SupportTicketForm() {
     if (!issue) nextErrors.issue = "Choose an issue type.";
     if (!details) nextErrors.details = "Tell us what happened.";
     if (data.get("consent") !== "on") {
-      nextErrors.consent = "Please confirm consent so we can work on your ticket.";
+      nextErrors.consent =
+        "Please confirm consent so we can work on your ticket.";
     }
 
     setErrors(nextErrors);
@@ -55,18 +61,48 @@ export function SupportTicketForm() {
       return;
     }
 
-    const body = Array.from(data.entries())
-      .filter(([key]) => key !== "consent")
-      .map(([key, value]) => `${key}: ${value}`)
-      .join("\n");
-    setMessage(
-      "Your email app will open with the ticket details. M5C receives the request only after you send the email.",
-    );
-    window.location.href = `mailto:${siteConfig.email}?subject=${encodeURIComponent("Support request")}&body=${encodeURIComponent(body)}`;
+    const payload = {
+      name,
+      phone,
+      email: email || undefined,
+      shipmentReference: reference || undefined,
+      issue,
+      priority,
+      details,
+      consent: true,
+    };
+
+    setSubmitting(true);
+    api
+      .submitTicket(payload)
+      .then((res) => {
+        const summary = [
+          `Ticket ${res.reference}`,
+          `Name: ${name}`,
+          `Mobile: ${phone}`,
+          ...(email ? [`Email: ${email}`] : []),
+          ...(reference ? [`AWB / Ref: ${reference}`] : []),
+          `Issue: ${issue}`,
+          `Priority: ${priority}`,
+          `Details: ${details}`,
+        ].join("\n");
+        setSuccess({ reference: res.reference, summary });
+      })
+      .catch((e) => {
+        setSubmitError(
+          e instanceof Error ? e.message : "Could not raise your ticket.",
+        );
+      })
+      .finally(() => setSubmitting(false));
   }
 
   return (
-    <form className="form-card" id="ticketForm" noValidate onSubmit={handleSubmit}>
+    <form
+      className="form-card"
+      id="ticketForm"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <h2 style={{ fontSize: "1.4rem" }}>Ticket details</h2>
       <div className="fgrid">
         <div className={`field${errors.name ? " invalid" : ""}`}>
@@ -144,17 +180,55 @@ export function SupportTicketForm() {
           </p>
         </div>
       </div>
+
+      {submitError && (
+        <p className="err" role="alert" style={{ marginTop: "10px" }}>
+          {submitError}
+        </p>
+      )}
+
       <button
         className="btn btn-primary"
         style={{ marginTop: "18px", width: "100%" }}
         type="submit"
+        disabled={submitting}
       >
-        Raise ticket
+        {submitting ? "Raising ticket…" : "Raise ticket"}
       </button>
-      {message && (
-        <p aria-live="polite" className="form-message">
-          {message}
-        </p>
+
+      {success && (
+        <div
+          aria-live="polite"
+          className="form-card"
+          style={{ marginTop: "18px" }}
+        >
+          <p className="eyebrow">Ticket received</p>
+          <h3>Reference {success.reference}</h3>
+          <p className="small muted">
+            The export desk will follow up. Keep this reference for any
+            additions.
+          </p>
+          <div className="btn-row" style={{ display: "flex", gap: "0.5rem" }}>
+            {siteConfig.whatsappNumber && (
+              <a
+                className="btn btn-ghost"
+                href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(success.summary)}`}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                WhatsApp the desk
+              </a>
+            )}
+            <a
+              className="btn btn-ghost"
+              href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
+                `Ticket ${success.reference}`,
+              )}&body=${encodeURIComponent(success.summary)}`}
+            >
+              Email a copy
+            </a>
+          </div>
+        </div>
       )}
     </form>
   );

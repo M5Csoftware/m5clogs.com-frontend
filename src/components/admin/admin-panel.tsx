@@ -13,6 +13,7 @@ import {
   type Shipment,
   type ContactItem,
   type QuoteRequestItem,
+  type TicketItem,
 } from "@/lib/api";
 
 export function AdminPanel() {
@@ -35,6 +36,9 @@ export function AdminPanel() {
     null,
   );
   const [salesNoteDraft, setSalesNoteDraft] = useState("");
+  const [tickets, setTickets] = useState<TicketItem[]>([]);
+  const [selectedTicket, setSelectedTicket] = useState<TicketItem | null>(null);
+  const [ticketNoteDraft, setTicketNoteDraft] = useState("");
 
   // Restore session on mount
   useEffect(() => {
@@ -59,17 +63,50 @@ export function AdminPanel() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, sh, ct, q] = await Promise.all([
+      const [s, sh, ct, q, tk] = await Promise.all([
         api.stats(),
         api.shipments(),
         api.contacts(),
         api.quotes(),
+        api.tickets(),
       ]);
-      setStats(s.cards);
-      setProgress(s.progress);
-      setShipments(sh.items);
-      setContacts(ct.items);
-      setQuotes(q.items);
+      setStats(s.cards || []);
+      setProgress(s.progress || []);
+      setShipments(sh.items || []);
+      setContacts(ct.items || []);
+      setQuotes(
+        (q.items || []).map((qr) => ({
+          ...qr,
+          reference: qr.reference ?? "",
+          name: qr.name ?? "",
+          phone: qr.phone ?? "",
+          product: qr.product ?? "",
+          destination: qr.destination ?? "",
+          destinationCode: qr.destinationCode ?? "",
+          mode: qr.mode ?? "parcel",
+          businessType: qr.businessType ?? "sole-proprietor",
+          weight: qr.weight ?? 0,
+          volumetricWeight: qr.volumetricWeight ?? 0,
+          chargeableWeight: qr.chargeableWeight ?? 0,
+          status: qr.status ?? "new",
+          createdAt: qr.createdAt ?? new Date().toISOString(),
+          updatedAt: qr.updatedAt ?? new Date().toISOString(),
+        })),
+      );
+      setTickets(
+        (tk.items || []).map((t) => ({
+          ...t,
+          reference: t.reference ?? "",
+          name: t.name ?? "",
+          phone: t.phone ?? "",
+          issue: t.issue ?? "",
+          details: t.details ?? "",
+          priority: t.priority ?? "Normal",
+          status: t.status ?? "new",
+          createdAt: t.createdAt ?? new Date().toISOString(),
+          updatedAt: t.updatedAt ?? new Date().toISOString(),
+        })),
+      );
     } catch (e) {
       console.error(e);
     } finally {
@@ -105,6 +142,8 @@ export function AdminPanel() {
     setContacts([]);
     setQuotes([]);
     setSelectedQuote(null);
+    setTickets([]);
+    setSelectedTicket(null);
     setView("Dashboard");
   }
 
@@ -147,6 +186,112 @@ export function AdminPanel() {
     setSelectedQuote(q);
     setSalesNoteDraft(q.salesNotes ?? "");
   }
+
+  async function updateTicket(
+    id: string,
+    body: { status?: TicketItem["status"]; agentNotes?: string },
+  ) {
+    // optimistic update
+    setTickets((prev) =>
+      prev.map((t) => (t._id === id ? { ...t, ...body } : t)),
+    );
+    setSelectedTicket((prev) =>
+      prev && prev._id === id ? { ...prev, ...body } : prev,
+    );
+    try {
+      await api.updateTicket(id, { ...body, handledBy: adminName });
+    } catch (e) {
+      console.error(e);
+      loadAll(); // reload to resync on failure
+    }
+  }
+
+  function openTicket(t: TicketItem) {
+    setSelectedTicket(t);
+    setTicketNoteDraft(t.agentNotes ?? "");
+  }
+
+  // ---------- Derived dashboard numbers (live, from lists) ----------
+  const newQuotes = quotes.filter((q) => q.status === "new").length;
+  const verifiedQuotes = quotes.filter((q) => q.status === "verified").length;
+  const contactedQuotes = quotes.filter((q) => q.status === "contacted").length;
+  const convertedQuotes = quotes.filter((q) => q.status === "converted").length;
+  const openTickets = tickets.filter(
+    (t) => t.status === "new" || t.status === "in-progress",
+  ).length;
+  const urgentTickets = tickets.filter(
+    (t) => t.priority === "Urgent: shipment at risk" && t.status !== "closed",
+  ).length;
+  const newContacts = contacts.filter((c) => c.status === "new").length;
+  const activeShipments = shipments.filter(
+    (s) => s.status && s.status.toLowerCase() !== "delivered",
+  ).length;
+
+  const liveCards: StatsCard[] = [
+    {
+      label: "New quote requests",
+      value: String(newQuotes),
+      change: `${quotes.length} total`,
+      tone: "blue",
+    },
+    {
+      label: "Open tickets",
+      value: String(openTickets),
+      change: urgentTickets > 0 ? `${urgentTickets} urgent` : "No urgent",
+      tone: urgentTickets > 0 ? "red" : "green",
+    },
+    {
+      label: "New enquiries",
+      value: String(newContacts),
+      change: `${contacts.length} total`,
+      tone: "amber",
+    },
+    {
+      label: "Active shipments",
+      value: String(activeShipments),
+      change: `${shipments.length} total`,
+      tone: "purple",
+    },
+  ];
+
+  const liveProgress: ProgressItem[] = [
+    {
+      label: "Quotes → verified",
+      value: quotes.length
+        ? Math.round(
+            ((verifiedQuotes + contactedQuotes + convertedQuotes) /
+              quotes.length) *
+              100,
+          )
+        : 0,
+    },
+    {
+      label: "Quotes → contacted",
+      value: quotes.length
+        ? Math.round(
+            ((contactedQuotes + convertedQuotes) / quotes.length) * 100,
+          )
+        : 0,
+    },
+    {
+      label: "Quotes → converted",
+      value: quotes.length
+        ? Math.round((convertedQuotes / quotes.length) * 100)
+        : 0,
+    },
+    {
+      label: "Tickets resolved",
+      value: tickets.length
+        ? Math.round(
+            (tickets.filter(
+              (t) => t.status === "resolved" || t.status === "closed",
+            ).length /
+              tickets.length) *
+              100,
+          )
+        : 0,
+    },
+  ];
 
   if (!checked) return null;
 
@@ -257,7 +402,7 @@ export function AdminPanel() {
             {loading && <p style={{ padding: "0 1.5rem" }}>Loading…</p>}
 
             <div className="admin-stats">
-              {stats.map((stat) => (
+              {liveCards.map((stat) => (
                 <article className="admin-stat" key={stat.label}>
                   <div className={`admin-stat-icon ${stat.tone}`}>↗</div>
                   <p>{stat.label}</p>
@@ -290,7 +435,7 @@ export function AdminPanel() {
                       </tr>
                     </thead>
                     <tbody>
-                      {shipments.map((s) => (
+                      {shipments.slice(0, 5).map((s) => (
                         <tr key={s._id}>
                           <td>
                             <strong>{s.reference}</strong>
@@ -331,7 +476,7 @@ export function AdminPanel() {
                     <p>Current workload</p>
                   </div>
                 </div>
-                {progress.map((p) => (
+                {liveProgress.map((p) => (
                   <div className="admin-progress" key={p.label}>
                     <div>
                       <span>{p.label}</span>
@@ -342,6 +487,122 @@ export function AdminPanel() {
                     </progress>
                   </div>
                 ))}
+              </section>
+            </div>
+
+            <div className="admin-grid" style={{ marginTop: "1.25rem" }}>
+              <section className="admin-card admin-shipments">
+                <div className="admin-card-heading">
+                  <div>
+                    <h2>Latest quote requests</h2>
+                    <p>Newest first</p>
+                  </div>
+                  <button type="button" onClick={() => setView("Quotes")}>
+                    View all
+                  </button>
+                </div>
+                <div className="admin-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Route</th>
+                        <th>Status</th>
+                        <th>Received</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quotes.slice(0, 5).map((q) => (
+                        <tr key={q._id}>
+                          <td>
+                            <strong>{q.reference || "—"}</strong>
+                          </td>
+                          <td>
+                            {q.name || "—"}
+                            <br />
+                            <small>{q.phone || "—"}</small>
+                          </td>
+                          <td>
+                            {q.mode} → {q.destination || "—"}
+                          </td>
+                          <td>
+                            <span className={`admin-status ${q.status}`}>
+                              {q.status}
+                            </span>
+                          </td>
+                          <td>{new Date(q.createdAt).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                      {quotes.length === 0 && !loading && (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            style={{ textAlign: "center", padding: "1rem" }}
+                          >
+                            No quote requests yet.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section className="admin-card admin-shipments">
+                <div className="admin-card-heading">
+                  <div>
+                    <h2>Latest tickets</h2>
+                    <p>Newest first</p>
+                  </div>
+                  <button type="button" onClick={() => setView("Tickets")}>
+                    View all
+                  </button>
+                </div>
+                <div className="admin-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Issue</th>
+                        <th>Status</th>
+                        <th>Received</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tickets.slice(0, 5).map((t) => (
+                        <tr key={t._id}>
+                          <td>
+                            <strong>{t.reference || "—"}</strong>
+                          </td>
+                          <td>
+                            {t.name || "—"}
+                            <br />
+                            <small>{t.phone || "—"}</small>
+                          </td>
+                          <td>{t.issue || "—"}</td>
+                          <td>
+                            <span className={`admin-status ${t.status}`}>
+                              {t.status}
+                            </span>
+                          </td>
+                          <td>{new Date(t.createdAt).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                      {tickets.length === 0 && !loading && (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            style={{ textAlign: "center", padding: "1rem" }}
+                          >
+                            No tickets yet.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </section>
             </div>
           </>
@@ -414,16 +675,18 @@ export function AdminPanel() {
                         </td>
                         <td>{q.gstNumber || "—"}</td>
                         <td>
-                          {q.product}
+                          {q.product || "—"}
                           <br />
                           <small>
-                            {q.mode} → {q.destination}
+                            {q.mode} → {q.destination || "—"}
                           </small>
                         </td>
                         <td>
-                          {q.weight.toFixed(2)} kg
+                          {Number(q.weight || 0).toFixed(2)} kg
                           <br />
-                          <small>chg. {q.chargeableWeight.toFixed(2)} kg</small>
+                          <small>
+                            chg. {Number(q.chargeableWeight || 0).toFixed(2)} kg
+                          </small>
                         </td>
                         <td>{q.monthlyVolume || "—"}</td>
                         <td>
@@ -501,7 +764,7 @@ export function AdminPanel() {
                 >
                   <div>
                     <dt>Phone</dt>
-                    <dd>{selectedQuote.phone}</dd>
+                    <dd>{selectedQuote.phone || "—"}</dd>
                   </div>
                   <div>
                     <dt>Email</dt>
@@ -514,29 +777,33 @@ export function AdminPanel() {
                   <div>
                     <dt>Mode / route</dt>
                     <dd>
-                      {selectedQuote.mode} → {selectedQuote.destination}
+                      {selectedQuote.mode} → {selectedQuote.destination || "—"}
                     </dd>
                   </div>
                   <div>
                     <dt>Weight</dt>
                     <dd>
-                      {selectedQuote.weight.toFixed(2)} kg
-                      {selectedQuote.volumetricWeight > 0 && (
+                      {Number(selectedQuote.weight || 0).toFixed(2)} kg
+                      {Number(selectedQuote.volumetricWeight || 0) > 0 && (
                         <>
                           {" "}
-                          / vol. {selectedQuote.volumetricWeight.toFixed(2)} kg
+                          / vol.{" "}
+                          {Number(selectedQuote.volumetricWeight).toFixed(2)} kg
                         </>
                       )}
                     </dd>
                   </div>
                   <div>
                     <dt>Chargeable</dt>
-                    <dd>{selectedQuote.chargeableWeight.toFixed(2)} kg</dd>
+                    <dd>
+                      {Number(selectedQuote.chargeableWeight || 0).toFixed(2)}{" "}
+                      kg
+                    </dd>
                   </div>
                   <div>
                     <dt>Product</dt>
                     <dd>
-                      {selectedQuote.product}
+                      {selectedQuote.product || "—"}
                       {selectedQuote.quantity
                         ? ` · ${selectedQuote.quantity}`
                         : ""}
@@ -578,6 +845,7 @@ export function AdminPanel() {
                     marginTop: "0.75rem",
                     display: "flex",
                     gap: "0.5rem",
+                    flexWrap: "wrap",
                   }}
                 >
                   <button
@@ -767,9 +1035,269 @@ export function AdminPanel() {
           </section>
         )}
 
-        {(view === "Tickets" ||
-          view === "Customers" ||
-          view === "Settings") && (
+        {view === "Tickets" && (
+          <>
+            <section
+              className="admin-card admin-shipments"
+              style={{ marginTop: "1.5rem" }}
+            >
+              <div className="admin-card-heading">
+                <div>
+                  <h2>Support tickets</h2>
+                  <p>
+                    {tickets.length} total — newest first. Update status as you
+                    work each ticket.
+                  </p>
+                </div>
+                <button type="button" onClick={loadAll}>
+                  Refresh
+                </button>
+              </div>
+
+              <div className="admin-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Customer</th>
+                      <th>AWB / Ref</th>
+                      <th>Issue</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th>Received</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tickets.map((t) => (
+                      <tr key={t._id}>
+                        <td>
+                          <strong>{t.reference || "—"}</strong>
+                        </td>
+                        <td>
+                          <strong>{t.name || "—"}</strong>
+                          <br />
+                          <small>{t.phone || "—"}</small>
+                          {t.email && (
+                            <>
+                              <br />
+                              <small>{t.email}</small>
+                            </>
+                          )}
+                        </td>
+                        <td>{t.shipmentReference || "—"}</td>
+                        <td>
+                          {t.issue || "—"}
+                          <br />
+                          <small
+                            style={{
+                              display: "inline-block",
+                              maxWidth: 260,
+                              whiteSpace: "pre-wrap",
+                            }}
+                          >
+                            {t.details
+                              ? t.details.length > 80
+                                ? `${t.details.slice(0, 80)}…`
+                                : t.details
+                              : "—"}
+                          </small>
+                        </td>
+                        <td>
+                          <span
+                            className={`admin-status ${
+                              t.priority === "Normal" ? "normal" : "urgent"
+                            }`}
+                          >
+                            {t.priority === "Normal" ? "Normal" : "Urgent"}
+                          </span>
+                        </td>
+                        <td>
+                          <select
+                            aria-label="Ticket status"
+                            value={t.status}
+                            onChange={(e) =>
+                              updateTicket(t._id, {
+                                status: e.target.value as TicketItem["status"],
+                              })
+                            }
+                          >
+                            <option value="new">new</option>
+                            <option value="in-progress">in-progress</option>
+                            <option value="resolved">resolved</option>
+                            <option value="closed">closed</option>
+                          </select>
+                        </td>
+                        <td>{new Date(t.createdAt).toLocaleString()}</td>
+                        <td>
+                          <button type="button" onClick={() => openTicket(t)}>
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {tickets.length === 0 && !loading && (
+                      <tr>
+                        <td
+                          colSpan={8}
+                          style={{ textAlign: "center", padding: "1rem" }}
+                        >
+                          No tickets yet. Submissions from the “Raise a ticket”
+                          page will appear here.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {selectedTicket && (
+              <section
+                className="admin-card"
+                style={{
+                  marginTop: "1.25rem",
+                  padding: "1.25rem",
+                  border: "1px solid rgba(0,0,0,.08)",
+                }}
+              >
+                <div className="admin-card-heading">
+                  <div>
+                    <h2>Ticket — {selectedTicket.reference || "—"}</h2>
+                    <p>
+                      {selectedTicket.name || "—"} ·{" "}
+                      {selectedTicket.issue || "—"} ·{" "}
+                      {selectedTicket.priority || "Normal"}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setSelectedTicket(null)}>
+                    Close
+                  </button>
+                </div>
+
+                <dl
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                    gap: "0.75rem",
+                    margin: "1rem 0",
+                  }}
+                >
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>{selectedTicket.phone || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{selectedTicket.email || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>AWB / Ref</dt>
+                    <dd>{selectedTicket.shipmentReference || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Issue</dt>
+                    <dd>{selectedTicket.issue || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Priority</dt>
+                    <dd>{selectedTicket.priority || "Normal"}</dd>
+                  </div>
+                  <div>
+                    <dt>Status</dt>
+                    <dd>{selectedTicket.status || "new"}</dd>
+                  </div>
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <dt>Customer description</dt>
+                    <dd style={{ whiteSpace: "pre-wrap" }}>
+                      {selectedTicket.details || "—"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <label htmlFor="ticket-notes">
+                  <strong>Agent notes</strong>
+                </label>
+                <textarea
+                  id="ticket-notes"
+                  rows={3}
+                  style={{ width: "100%", marginTop: "0.35rem" }}
+                  placeholder="Checks done, follow-up date, outcome…"
+                  value={ticketNoteDraft}
+                  onChange={(e) => setTicketNoteDraft(e.target.value)}
+                />
+
+                <div
+                  className="button-row"
+                  style={{
+                    marginTop: "0.75rem",
+                    display: "flex",
+                    gap: "0.5rem",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="button button-outline"
+                    onClick={() =>
+                      updateTicket(selectedTicket._id, {
+                        status: "in-progress",
+                        agentNotes: ticketNoteDraft,
+                      })
+                    }
+                  >
+                    Mark in progress
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() =>
+                      updateTicket(selectedTicket._id, {
+                        status: "resolved",
+                        agentNotes: ticketNoteDraft,
+                      })
+                    }
+                  >
+                    Mark resolved
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-outline"
+                    onClick={() =>
+                      updateTicket(selectedTicket._id, {
+                        status: "closed",
+                        agentNotes: ticketNoteDraft,
+                      })
+                    }
+                  >
+                    Close ticket
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-outline"
+                    onClick={() =>
+                      updateTicket(selectedTicket._id, {
+                        agentNotes: ticketNoteDraft,
+                      })
+                    }
+                  >
+                    Save notes
+                  </button>
+                  {selectedTicket.phone && (
+                    <a
+                      className="button button-outline"
+                      href={`tel:${selectedTicket.phone}`}
+                    >
+                      Call customer
+                    </a>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {(view === "Customers" || view === "Settings") && (
           <section
             className="admin-card"
             style={{ marginTop: "1.5rem", padding: "2rem" }}

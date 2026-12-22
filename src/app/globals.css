@@ -796,7 +796,11 @@ a {
   display: block;
   margin-bottom: 6px;
   color: var(--brand);
-  font: 700 2.6rem/1 "Sansation", var(--font-lato), Arial, sans-serif;
+  font:
+    700 2.6rem/1 "Sansation",
+    var(--font-lato),
+    Arial,
+    sans-serif;
 }
 
 .about-page .about-stats span {
@@ -827,7 +831,11 @@ a {
 .about-page .story-quote p {
   margin: 0 0 16px;
   color: white;
-  font: 700 1.35rem/1.45 "Sansation", var(--font-lato), Arial, sans-serif;
+  font:
+    700 1.35rem/1.45 "Sansation",
+    var(--font-lato),
+    Arial,
+    sans-serif;
 }
 
 .about-page .story-quote span {
@@ -969,7 +977,11 @@ a {
   border-radius: 50%;
   background: var(--brand);
   color: white;
-  font: 700 1.15rem "Sansation", var(--font-lato), Arial, sans-serif;
+  font:
+    700 1.15rem "Sansation",
+    var(--font-lato),
+    Arial,
+    sans-serif;
 }
 
 .about-page .about-reach .section-heading p:last-child {
@@ -1001,7 +1013,11 @@ a {
   display: block;
   margin-bottom: 6px;
   color: white;
-  font: 700 2rem/1 "Sansation", var(--font-lato), Arial, sans-serif;
+  font:
+    700 2rem/1 "Sansation",
+    var(--font-lato),
+    Arial,
+    sans-serif;
 }
 
 .about-page .reach-grid span {
@@ -2565,6 +2581,14 @@ a {
   background: #e92147;
   animation: bar 8s ease-in-out infinite alternate;
 }
+.admin-status.normal {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.admin-status.urgent {
+  background: #ffebee;
+  color: #c62828;
+}
 @keyframes bar {
   to {
     width: 72%;
@@ -3067,8 +3091,13 @@ a {
   border-radius: 6px;
   background: #fff;
   color: var(--navy);
-  font: 400 1rem var(--font-lato), Lato, sans-serif;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  font:
+    400 1rem var(--font-lato),
+    Lato,
+    sans-serif;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .dimensions-grid input::placeholder {

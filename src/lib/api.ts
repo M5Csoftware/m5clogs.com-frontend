@@ -92,6 +92,25 @@ export type QuoteRequestItem = {
   updatedAt: string;
 };
 
+export type TicketItem = {
+  _id: string;
+  reference: string;
+  name: string;
+  phone: string;
+  email?: string;
+  shipmentReference?: string;
+  issue: string;
+  priority: "Normal" | "Urgent: shipment at risk";
+  details: string;
+  consent?: boolean;
+  status: "new" | "in-progress" | "resolved" | "closed";
+  agentNotes?: string;
+  handledBy?: string;
+  handledAt?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export const api = {
   login: (id: string, password: string) =>
     request<{
@@ -149,4 +168,34 @@ export const api = {
 
   deleteQuote: (id: string) =>
     request<{ ok: boolean }>(`/api/quotes/${id}`, { method: "DELETE" }),
+
+  // ---------- Support tickets ----------
+  submitTicket: (payload: Record<string, unknown>) =>
+    request<{ ok: boolean; id: string; reference: string }>("/api/tickets", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  tickets: (status?: string) =>
+    request<{ items: TicketItem[] }>(
+      `/api/tickets${status ? `?status=${status}` : ""}`,
+    ),
+
+  ticket: (id: string) => request<TicketItem>(`/api/tickets/${id}`),
+
+  updateTicket: (
+    id: string,
+    body: {
+      status?: TicketItem["status"];
+      agentNotes?: string;
+      handledBy?: string;
+    },
+  ) =>
+    request<TicketItem>(`/api/tickets/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+
+  deleteTicket: (id: string) =>
+    request<{ ok: boolean }>(`/api/tickets/${id}`, { method: "DELETE" }),
 };
