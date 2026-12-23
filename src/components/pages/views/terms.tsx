@@ -218,7 +218,7 @@ export function TermsView() {
           </p>
           <p>
             Contact: <a href="mailto:info@m5clogs.com">info@m5clogs.com</a> ·
-            +91 11 4711 1700
+            +91 9560708085
           </p>
         </div>
       </section>

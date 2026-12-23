@@ -111,6 +111,30 @@ export type TicketItem = {
   updatedAt: string;
 };
 
+export type SeaFreightItem = {
+  _id: string;
+  reference: string;
+  name: string;
+  phone: string;
+  email?: string;
+  shipperCity: string;
+  destinationPort: string;
+  containerType: "lcl" | "20ft" | "40ft" | "40hc" | "unsure";
+  volume: string;
+  commodity: string;
+  grossWeightKg?: string;
+  incoterm?: "EXW" | "FOB" | "CIF" | "DDP" | "DAP" | "Not sure";
+  pickupDate?: string;
+  notes?: string;
+  consent?: boolean;
+  status: "new" | "verified" | "contacted" | "converted" | "closed";
+  salesNotes?: string;
+  verifiedBy?: string;
+  verifiedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export const api = {
   login: (id: string, password: string) =>
     request<{
@@ -198,4 +222,38 @@ export const api = {
 
   deleteTicket: (id: string) =>
     request<{ ok: boolean }>(`/api/tickets/${id}`, { method: "DELETE" }),
+
+  // ---------- Sea freight enquiries ----------
+  submitSeaFreight: (payload: Record<string, unknown>) =>
+    request<{ ok: boolean; id: string; reference: string }>(
+      "/api/sea-freight",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  seaFreight: (status?: string) =>
+    request<{ items: SeaFreightItem[] }>(
+      `/api/sea-freight${status ? `?status=${status}` : ""}`,
+    ),
+
+  seaFreightItem: (id: string) =>
+    request<SeaFreightItem>(`/api/sea-freight/${id}`),
+
+  updateSeaFreight: (
+    id: string,
+    body: {
+      status?: SeaFreightItem["status"];
+      salesNotes?: string;
+      verifiedBy?: string;
+    },
+  ) =>
+    request<SeaFreightItem>(`/api/sea-freight/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+
+  deleteSeaFreight: (id: string) =>
+    request<{ ok: boolean }>(`/api/sea-freight/${id}`, { method: "DELETE" }),
 };

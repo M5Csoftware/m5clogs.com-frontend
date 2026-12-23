@@ -14,6 +14,7 @@ import {
   type ContactItem,
   type QuoteRequestItem,
   type TicketItem,
+  type SeaFreightItem,
 } from "@/lib/api";
 
 export function AdminPanel() {
@@ -39,6 +40,9 @@ export function AdminPanel() {
   const [tickets, setTickets] = useState<TicketItem[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<TicketItem | null>(null);
   const [ticketNoteDraft, setTicketNoteDraft] = useState("");
+  const [seaFreight, setSeaFreight] = useState<SeaFreightItem[]>([]);
+  const [selectedSea, setSelectedSea] = useState<SeaFreightItem | null>(null);
+  const [seaNoteDraft, setSeaNoteDraft] = useState("");
 
   // Restore session on mount
   useEffect(() => {
@@ -63,12 +67,13 @@ export function AdminPanel() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, sh, ct, q, tk] = await Promise.all([
+      const [s, sh, ct, q, tk, sf] = await Promise.all([
         api.stats(),
         api.shipments(),
         api.contacts(),
         api.quotes(),
         api.tickets(),
+        api.seaFreight(),
       ]);
       setStats(s.cards || []);
       setProgress(s.progress || []);
@@ -105,6 +110,23 @@ export function AdminPanel() {
           status: t.status ?? "new",
           createdAt: t.createdAt ?? new Date().toISOString(),
           updatedAt: t.updatedAt ?? new Date().toISOString(),
+        })),
+      );
+      setSeaFreight(
+        (sf.items || []).map((s) => ({
+          ...s,
+          reference: s.reference ?? "",
+          name: s.name ?? "",
+          phone: s.phone ?? "",
+          shipperCity: s.shipperCity ?? "",
+          destinationPort: s.destinationPort ?? "",
+          containerType: s.containerType ?? "unsure",
+          volume: s.volume ?? "",
+          commodity: s.commodity ?? "",
+          incoterm: s.incoterm ?? "Not sure",
+          status: s.status ?? "new",
+          createdAt: s.createdAt ?? new Date().toISOString(),
+          updatedAt: s.updatedAt ?? new Date().toISOString(),
         })),
       );
     } catch (e) {
@@ -144,6 +166,8 @@ export function AdminPanel() {
     setSelectedQuote(null);
     setTickets([]);
     setSelectedTicket(null);
+    setSeaFreight([]);
+    setSelectedSea(null);
     setView("Dashboard");
   }
 
@@ -151,7 +175,6 @@ export function AdminPanel() {
     id: string,
     status: ContactItem["status"],
   ) {
-    // optimistic update
     setContacts((prev) =>
       prev.map((c) => (c._id === id ? { ...c, status } : c)),
     );
@@ -159,7 +182,7 @@ export function AdminPanel() {
       await api.updateContactStatus(id, status);
     } catch (e) {
       console.error(e);
-      loadAll(); // reload to resync on failure
+      loadAll();
     }
   }
 
@@ -167,7 +190,6 @@ export function AdminPanel() {
     id: string,
     body: { status?: QuoteRequestItem["status"]; salesNotes?: string },
   ) {
-    // optimistic update
     setQuotes((prev) =>
       prev.map((q) => (q._id === id ? { ...q, ...body } : q)),
     );
@@ -178,7 +200,7 @@ export function AdminPanel() {
       await api.updateQuote(id, { ...body, verifiedBy: adminName });
     } catch (e) {
       console.error(e);
-      loadAll(); // reload to resync on failure
+      loadAll();
     }
   }
 
@@ -191,7 +213,6 @@ export function AdminPanel() {
     id: string,
     body: { status?: TicketItem["status"]; agentNotes?: string },
   ) {
-    // optimistic update
     setTickets((prev) =>
       prev.map((t) => (t._id === id ? { ...t, ...body } : t)),
     );
@@ -202,7 +223,7 @@ export function AdminPanel() {
       await api.updateTicket(id, { ...body, handledBy: adminName });
     } catch (e) {
       console.error(e);
-      loadAll(); // reload to resync on failure
+      loadAll();
     }
   }
 
@@ -211,7 +232,169 @@ export function AdminPanel() {
     setTicketNoteDraft(t.agentNotes ?? "");
   }
 
-  // ---------- Derived dashboard numbers (live, from lists) ----------
+  async function updateSea(
+    id: string,
+    body: { status?: SeaFreightItem["status"]; salesNotes?: string },
+  ) {
+    setSeaFreight((prev) =>
+      prev.map((s) => (s._id === id ? { ...s, ...body } : s)),
+    );
+    setSelectedSea((prev) =>
+      prev && prev._id === id ? { ...prev, ...body } : prev,
+    );
+    try {
+      await api.updateSeaFreight(id, { ...body, verifiedBy: adminName });
+    } catch (e) {
+      console.error(e);
+      loadAll();
+    }
+  }
+
+  function openSea(s: SeaFreightItem) {
+    setSelectedSea(s);
+    setSeaNoteDraft(s.salesNotes ?? "");
+  }
+
+  // ---------- Excel export helper ----------
+  function downloadExcel(filename: string, rows: Record<string, unknown>[]) {
+    if (!rows || rows.length === 0) {
+      alert("Nothing to download yet.");
+      return;
+    }
+    const headers = Array.from(
+      rows.reduce((set, row) => {
+        Object.keys(row).forEach((k) => set.add(k));
+        return set;
+      }, new Set<string>()),
+    );
+    const escape = (value: unknown) => {
+      if (value === null || value === undefined) return "";
+      const s = String(value);
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const headerRow = headers.map((h) => escape(h)).join(",");
+    const bodyRows = rows
+      .map((row) => headers.map((h) => escape(row[h])).join(","))
+      .join("\n");
+    const csv = `${headerRow}\n${bodyRows}`;
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "application/vnd.ms-excel;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${filename}-${new Date().toISOString().slice(0, 10)}.xls`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportQuotes() {
+    downloadExcel(
+      "quotes",
+      quotes.map((q) => ({
+        Reference: q.reference,
+        Type: q.businessType,
+        Name: q.name,
+        BusinessName: q.businessName || "",
+        Phone: q.phone,
+        Email: q.email || "",
+        GST: q.gstNumber || "",
+        Mode: q.mode,
+        Destination: q.destination,
+        WeightKg: q.weight,
+        VolumetricKg: q.volumetricWeight,
+        ChargeableKg: q.chargeableWeight,
+        Product: q.product,
+        Quantity: q.quantity || "",
+        MonthlyVolume: q.monthlyVolume || "",
+        PickupCity: q.pickupCity || "",
+        Notes: q.notes || "",
+        Status: q.status,
+        SalesNotes: q.salesNotes || "",
+        CreatedAt: q.createdAt,
+        UpdatedAt: q.updatedAt,
+      })),
+    );
+  }
+
+  function exportContacts() {
+    downloadExcel(
+      "contacts",
+      contacts.map((c) => ({
+        Name: c.name,
+        Phone: c.phone,
+        Email: c.email || "",
+        Kind: c.kind,
+        Topic: c.topic || "",
+        Product: c.product || "",
+        Message: c.message || "",
+        Status: c.status,
+        CreatedAt: c.createdAt,
+      })),
+    );
+  }
+
+  function exportShipments() {
+    downloadExcel(
+      "shipments",
+      shipments.map((s) => ({
+        Reference: s.reference,
+        Service: s.service,
+        Destination: s.destination,
+        Status: s.status,
+        UpdatedAt: s.updatedAt,
+      })),
+    );
+  }
+
+  function exportTickets() {
+    downloadExcel(
+      "tickets",
+      tickets.map((t) => ({
+        Reference: t.reference,
+        Name: t.name,
+        Phone: t.phone,
+        Email: t.email || "",
+        AwbRef: t.shipmentReference || "",
+        Issue: t.issue,
+        Priority: t.priority,
+        Details: t.details,
+        Status: t.status,
+        AgentNotes: t.agentNotes || "",
+        CreatedAt: t.createdAt,
+        UpdatedAt: t.updatedAt,
+      })),
+    );
+  }
+
+  function exportSea() {
+    downloadExcel(
+      "sea-freight",
+      seaFreight.map((s) => ({
+        Reference: s.reference,
+        Name: s.name,
+        Phone: s.phone,
+        Email: s.email || "",
+        ShipperCity: s.shipperCity,
+        DestinationPort: s.destinationPort,
+        ContainerType: s.containerType,
+        VolumeCBM: s.volume,
+        Commodity: s.commodity,
+        GrossWeightKg: s.grossWeightKg || "",
+        Incoterm: s.incoterm || "",
+        PickupDate: s.pickupDate || "",
+        Notes: s.notes || "",
+        Status: s.status,
+        SalesNotes: s.salesNotes || "",
+        CreatedAt: s.createdAt,
+        UpdatedAt: s.updatedAt,
+      })),
+    );
+  }
+
+  // ---------- Derived dashboard numbers ----------
   const newQuotes = quotes.filter((q) => q.status === "new").length;
   const verifiedQuotes = quotes.filter((q) => q.status === "verified").length;
   const contactedQuotes = quotes.filter((q) => q.status === "contacted").length;
@@ -226,6 +409,7 @@ export function AdminPanel() {
   const activeShipments = shipments.filter(
     (s) => s.status && s.status.toLowerCase() !== "delivered",
   ).length;
+  const newSea = seaFreight.filter((s) => s.status === "new").length;
 
   const liveCards: StatsCard[] = [
     {
@@ -233,6 +417,12 @@ export function AdminPanel() {
       value: String(newQuotes),
       change: `${quotes.length} total`,
       tone: "blue",
+    },
+    {
+      label: "New sea freight",
+      value: String(newSea),
+      change: `${seaFreight.length} total`,
+      tone: "green",
     },
     {
       label: "Open tickets",
@@ -280,6 +470,18 @@ export function AdminPanel() {
         : 0,
     },
     {
+      label: "Sea freight contacted",
+      value: seaFreight.length
+        ? Math.round(
+            (seaFreight.filter(
+              (s) => s.status === "contacted" || s.status === "converted",
+            ).length /
+              seaFreight.length) *
+              100,
+          )
+        : 0,
+    },
+    {
       label: "Tickets resolved",
       value: tickets.length
         ? Math.round(
@@ -295,7 +497,7 @@ export function AdminPanel() {
 
   if (!checked) return null;
 
-  // ---------- Login screen (unchanged design) ----------
+  // ---------- Login screen (unchanged) ----------
   if (!authenticated) {
     return (
       <main className="admin-shell admin-login-shell">
@@ -419,9 +621,18 @@ export function AdminPanel() {
                     <h2>Recent shipments</h2>
                     <p>Latest shipment activity</p>
                   </div>
-                  <button type="button" onClick={loadAll}>
-                    Refresh
-                  </button>
+                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <button
+                      type="button"
+                      className="admin-download-button"
+                      onClick={exportShipments}
+                    >
+                      Download Excel
+                    </button>
+                    <button type="button" onClick={loadAll}>
+                      Refresh
+                    </button>
+                  </div>
                 </div>
                 <div className="admin-table-wrap">
                   <table>
@@ -497,9 +708,18 @@ export function AdminPanel() {
                     <h2>Latest quote requests</h2>
                     <p>Newest first</p>
                   </div>
-                  <button type="button" onClick={() => setView("Quotes")}>
-                    View all
-                  </button>
+                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <button
+                      type="button"
+                      className="admin-download-button"
+                      onClick={exportQuotes}
+                    >
+                      Download Excel
+                    </button>
+                    <button type="button" onClick={() => setView("Quotes")}>
+                      View all
+                    </button>
+                  </div>
                 </div>
                 <div className="admin-table-wrap">
                   <table>
@@ -552,12 +772,93 @@ export function AdminPanel() {
               <section className="admin-card admin-shipments">
                 <div className="admin-card-heading">
                   <div>
+                    <h2>Latest sea freight enquiries</h2>
+                    <p>Newest first</p>
+                  </div>
+                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <button
+                      type="button"
+                      className="admin-download-button"
+                      onClick={exportSea}
+                    >
+                      Download Excel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setView("Sea Freight")}
+                    >
+                      View all
+                    </button>
+                  </div>
+                </div>
+                <div className="admin-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Lane</th>
+                        <th>Container</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {seaFreight.slice(0, 5).map((s) => (
+                        <tr key={s._id}>
+                          <td>
+                            <strong>{s.reference || "—"}</strong>
+                          </td>
+                          <td>
+                            {s.name || "—"}
+                            <br />
+                            <small>{s.phone || "—"}</small>
+                          </td>
+                          <td>
+                            {s.shipperCity} → {s.destinationPort}
+                          </td>
+                          <td>{s.containerType}</td>
+                          <td>
+                            <span className={`admin-status ${s.status}`}>
+                              {s.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                      {seaFreight.length === 0 && !loading && (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            style={{ textAlign: "center", padding: "1rem" }}
+                          >
+                            No sea freight enquiries yet.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <div className="admin-grid" style={{ marginTop: "1.25rem" }}>
+              <section className="admin-card admin-shipments">
+                <div className="admin-card-heading">
+                  <div>
                     <h2>Latest tickets</h2>
                     <p>Newest first</p>
                   </div>
-                  <button type="button" onClick={() => setView("Tickets")}>
-                    View all
-                  </button>
+                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <button
+                      type="button"
+                      className="admin-download-button"
+                      onClick={exportTickets}
+                    >
+                      Download Excel
+                    </button>
+                    <button type="button" onClick={() => setView("Tickets")}>
+                      View all
+                    </button>
+                  </div>
                 </div>
                 <div className="admin-table-wrap">
                   <table>
@@ -608,6 +909,259 @@ export function AdminPanel() {
           </>
         )}
 
+        {view === "Sea Freight" && (
+          <>
+            <section
+              className="admin-card admin-shipments"
+              style={{ marginTop: "1.5rem" }}
+            >
+              <div className="admin-card-heading">
+                <div>
+                  <h2>Sea freight enquiries</h2>
+                  <p>
+                    {seaFreight.length} total — verify lane and volume, then
+                    contact for FCL/LCL rates
+                  </p>
+                </div>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    className="admin-download-button"
+                    onClick={exportSea}
+                  >
+                    Download Excel
+                  </button>
+                  <button type="button" onClick={loadAll}>
+                    Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div className="admin-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Customer</th>
+                      <th>Lane</th>
+                      <th>Container</th>
+                      <th>Volume (CBM)</th>
+                      <th>Commodity</th>
+                      <th>Status</th>
+                      <th>Received</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {seaFreight.map((s) => (
+                      <tr key={s._id}>
+                        <td>
+                          <strong>{s.reference || "—"}</strong>
+                        </td>
+                        <td>
+                          <strong>{s.name || "—"}</strong>
+                          <br />
+                          <small>{s.phone || "—"}</small>
+                          {s.email && (
+                            <>
+                              <br />
+                              <small>{s.email}</small>
+                            </>
+                          )}
+                        </td>
+                        <td>
+                          {s.shipperCity} → {s.destinationPort}
+                        </td>
+                        <td>{s.containerType}</td>
+                        <td>{s.volume}</td>
+                        <td>{s.commodity}</td>
+                        <td>
+                          <select
+                            aria-label="Sea freight status"
+                            value={s.status}
+                            onChange={(e) =>
+                              updateSea(s._id, {
+                                status: e.target
+                                  .value as SeaFreightItem["status"],
+                              })
+                            }
+                          >
+                            <option value="new">new</option>
+                            <option value="verified">verified</option>
+                            <option value="contacted">contacted</option>
+                            <option value="converted">converted</option>
+                            <option value="closed">closed</option>
+                          </select>
+                        </td>
+                        <td>{new Date(s.createdAt).toLocaleString()}</td>
+                        <td>
+                          <button type="button" onClick={() => openSea(s)}>
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {seaFreight.length === 0 && !loading && (
+                      <tr>
+                        <td
+                          colSpan={9}
+                          style={{ textAlign: "center", padding: "1rem" }}
+                        >
+                          No sea freight enquiries yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {selectedSea && (
+              <section
+                className="admin-card"
+                style={{
+                  marginTop: "1.25rem",
+                  padding: "1.25rem",
+                  border: "1px solid rgba(0,0,0,.08)",
+                }}
+              >
+                <div className="admin-card-heading">
+                  <div>
+                    <h2>Sea freight — {selectedSea.reference || "—"}</h2>
+                    <p>
+                      {selectedSea.name || "—"} · {selectedSea.shipperCity} →{" "}
+                      {selectedSea.destinationPort}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setSelectedSea(null)}>
+                    Close
+                  </button>
+                </div>
+
+                <dl
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                    gap: "0.75rem",
+                    margin: "1rem 0",
+                  }}
+                >
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>{selectedSea.phone || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{selectedSea.email || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Container</dt>
+                    <dd>{selectedSea.containerType}</dd>
+                  </div>
+                  <div>
+                    <dt>Volume</dt>
+                    <dd>{selectedSea.volume} CBM</dd>
+                  </div>
+                  <div>
+                    <dt>Commodity</dt>
+                    <dd>{selectedSea.commodity}</dd>
+                  </div>
+                  <div>
+                    <dt>Gross weight</dt>
+                    <dd>
+                      {selectedSea.grossWeightKg
+                        ? `${selectedSea.grossWeightKg} kg`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Incoterm</dt>
+                    <dd>{selectedSea.incoterm || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Ready to ship</dt>
+                    <dd>{selectedSea.pickupDate || "—"}</dd>
+                  </div>
+                  {selectedSea.notes && (
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <dt>Customer notes</dt>
+                      <dd style={{ whiteSpace: "pre-wrap" }}>
+                        {selectedSea.notes}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+
+                <label htmlFor="sea-notes">
+                  <strong>Sales notes</strong>
+                </label>
+                <textarea
+                  id="sea-notes"
+                  rows={3}
+                  style={{ width: "100%", marginTop: "0.35rem" }}
+                  placeholder="Rates offered, slab, follow-up date…"
+                  value={seaNoteDraft}
+                  onChange={(e) => setSeaNoteDraft(e.target.value)}
+                />
+
+                <div
+                  className="button-row"
+                  style={{
+                    marginTop: "0.75rem",
+                    display: "flex",
+                    gap: "0.5rem",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="button button-outline"
+                    onClick={() =>
+                      updateSea(selectedSea._id, {
+                        status: "verified",
+                        salesNotes: seaNoteDraft,
+                      })
+                    }
+                  >
+                    Mark verified
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() =>
+                      updateSea(selectedSea._id, {
+                        status: "contacted",
+                        salesNotes: seaNoteDraft,
+                      })
+                    }
+                  >
+                    Mark contacted
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-outline"
+                    onClick={() =>
+                      updateSea(selectedSea._id, {
+                        salesNotes: seaNoteDraft,
+                      })
+                    }
+                  >
+                    Save notes
+                  </button>
+                  {selectedSea.phone && (
+                    <a
+                      className="button button-outline"
+                      href={`tel:${selectedSea.phone}`}
+                    >
+                      Call customer
+                    </a>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
         {view === "Quotes" && (
           <>
             <section
@@ -622,9 +1176,18 @@ export function AdminPanel() {
                     slab &amp; bulk rates
                   </p>
                 </div>
-                <button type="button" onClick={loadAll}>
-                  Refresh
-                </button>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    className="admin-download-button"
+                    onClick={exportQuotes}
+                  >
+                    Download Excel
+                  </button>
+                  <button type="button" onClick={loadAll}>
+                    Refresh
+                  </button>
+                </div>
               </div>
 
               <div className="admin-table-wrap">
@@ -907,9 +1470,18 @@ export function AdminPanel() {
                 <h2>Enquiries</h2>
                 <p>{contacts.length} total — newest first</p>
               </div>
-              <button type="button" onClick={loadAll}>
-                Refresh
-              </button>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button
+                  type="button"
+                  className="admin-download-button"
+                  onClick={exportContacts}
+                >
+                  Download Excel
+                </button>
+                <button type="button" onClick={loadAll}>
+                  Refresh
+                </button>
+              </div>
             </div>
             <div className="admin-table-wrap">
               <table>
@@ -994,9 +1566,18 @@ export function AdminPanel() {
                 <h2>All shipments</h2>
                 <p>{shipments.length} total</p>
               </div>
-              <button type="button" onClick={loadAll}>
-                Refresh
-              </button>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button
+                  type="button"
+                  className="admin-download-button"
+                  onClick={exportShipments}
+                >
+                  Download Excel
+                </button>
+                <button type="button" onClick={loadAll}>
+                  Refresh
+                </button>
+              </div>
             </div>
             <div className="admin-table-wrap">
               <table>
@@ -1049,9 +1630,18 @@ export function AdminPanel() {
                     work each ticket.
                   </p>
                 </div>
-                <button type="button" onClick={loadAll}>
-                  Refresh
-                </button>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button
+                    type="button"
+                    className="admin-download-button"
+                    onClick={exportTickets}
+                  >
+                    Download Excel
+                  </button>
+                  <button type="button" onClick={loadAll}>
+                    Refresh
+                  </button>
+                </div>
               </div>
 
               <div className="admin-table-wrap">

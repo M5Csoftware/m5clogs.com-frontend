@@ -285,6 +285,25 @@ body:has(.admin-shell) > .floating-contact {
   font-weight: 700;
 }
 
+.admin-card-heading button.admin-download-button {
+  padding: 9px 13px;
+  border: 1px solid #16804a;
+  border-radius: 8px;
+  background: #16804a;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(22, 128, 74, 0.18);
+}
+
+.admin-card-heading button.admin-download-button:hover {
+  background: #12693d;
+  border-color: #12693d;
+}
+
+.admin-card-heading button.admin-download-button:focus-visible {
+  outline: 3px solid rgba(22, 128, 74, 0.28);
+  outline-offset: 2px;
+}
+
 .admin-table-wrap {
   overflow-x: auto;
 }
