@@ -406,7 +406,7 @@ export const sitePages = {
         kind: "split",
         title: "Reach us",
         body: [
-          "Phone: +91 11 4711 1700",
+          "Phone: +91 9560708085",
           "Email: info@m5clogs.com",
           "Hub: Khasra No. 91, Bamnoli Village, Dwarka Sector 28, New Delhi 110061",
           "Hours: Mon–Sat, [9:30 am–7:00 pm IST]",
@@ -583,7 +583,7 @@ export const sitePages = {
           { title: "9. Your rights", body: "You may request access, correction, erasure, grievance redressal or other rights available under applicable law." },
           { title: "10. Children's data", body: "Services are intended for businesses and adults. The source policy states that children's data is not knowingly collected without required consent." },
           { title: "11. Cookies", body: "Essential cookies may operate the website. Analytics cookies should be used only with any consent required by law." },
-          { title: "12. Grievance Officer", body: "[Name], Grievance Officer · M 5 Continent Logistics Solution (P) Ltd. · grievance@m5clogs.com · +91 11 4711 1700." },
+          { title: "12. Grievance Officer", body: "[Name], Grievance Officer · M 5 Continent Logistics Solution (P) Ltd. · grievance@m5clogs.com · +91 9560708085." },
         ],
       },
     ],

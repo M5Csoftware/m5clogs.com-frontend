@@ -295,7 +295,7 @@ export function PrivacyPolicyView() {
             <br />
             Email:{" "}
             <a href="mailto:grievance@m5clogs.com">grievance@m5clogs.com</a> ·
-            Phone: +91 11 4711 1700
+            Phone: +91 9560708085
           </p>
           <p>
             We may update this policy. The &quot;Last updated&quot; date shows

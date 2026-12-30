@@ -6,12 +6,12 @@ export const siteConfig = {
   description:
     "Postal, express, air and sea freight from India, with customs handled by a 30+ year team. Trusted by 4,100+ exporters. Get an instant quote.",
   email: "info@m5clogs.com",
-  phone: "+91 11 4711 1700",
-  phoneLink: "+911147111700",
+  phone: "+91 9560708085",
+  phoneLink: "+919560708085",
   address:
     "Khasra No. 91, Bamnoli Village, Dwarka Sector 28, New Delhi 110061",
   trackingUrl: "https://portal.m5clogs.com/track?ref=",
-  whatsappNumber: "",
+  whatsappNumber: "919560708085",
   portals: {
     courier: "https://portal.m5clogs.com/",
     ecommerce: "https://ecom.m5clogs.com/account/login",

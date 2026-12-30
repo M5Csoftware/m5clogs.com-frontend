@@ -2,12 +2,14 @@ import Link from "next/link";
 import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
+import { SeaFreightForm } from "@/components/forms/sea-freight-form";
 import { siteConfig } from "@/lib/site-config";
 
 export function SeaFreightView() {
   return (
     <main id="main" className="m5c-page">
       <HomeMotion />
+
       <section className="page-hero">
         <div className="wrap ph-grid">
           <div>
@@ -21,9 +23,9 @@ export function SeaFreightView() {
               delivery, including Amazon FBA warehouses.
             </p>
             <div className="btn-row" style={{ marginTop: "24px" }}>
-              <Link href="/get-a-quote" className="btn btn-primary">
-                Get sea freight rates
-              </Link>
+              <a href="#sea-freight-form" className="btn btn-primary">
+                Request sea freight rates
+              </a>
               <a {...waProps} className="btn btn-onnavy">
                 {siteConfig.whatsappNumber
                   ? "WhatsApp the freight desk"
@@ -47,6 +49,7 @@ export function SeaFreightView() {
           </div>
         </div>
       </section>
+
       <section>
         <div className="wrap">
           <div className="sec-head" data-reveal>
@@ -90,6 +93,7 @@ export function SeaFreightView() {
           </p>
         </div>
       </section>
+
       <section className="bg-paper">
         <div className="wrap split">
           <div>
@@ -114,24 +118,26 @@ export function SeaFreightView() {
               LCL lets you ship a few pallets by sea at a fraction of air cost.
               We consolidate weekly from Delhi NCR.
             </p>
-            <Link href="/get-a-quote" className="btn btn-primary">
+            <a href="#sea-freight-form" className="btn btn-primary">
               Get an LCL quote
-            </Link>
+            </a>
           </div>
         </div>
       </section>
-      <section className="cta-band">
-        <div className="wrap">
-          <h2>Moving a container this quarter?</h2>
+
+      <section className="cta-band" id="sea-freight-form">
+        <div className="wrap" style={{ maxWidth: 720, margin: "0 auto" }}>
+          <h2>Request sea freight rates</h2>
           <p>
             Tell us volume, commodity and destination port. We&apos;ll send FCL
             and LCL options side by side.
           </p>
-          <div className="btn-row" style={{ marginTop: "24px" }}>
-            <Link href="/get-a-quote" className="btn btn-light">
-              Get sea freight rates
-            </Link>
-          </div>
+        </div>
+      </section>
+
+      <section className="bg-paper">
+        <div className="wrap" style={{ maxWidth: 720, margin: "0 auto" }}>
+          <SeaFreightForm />
         </div>
       </section>
     </main>

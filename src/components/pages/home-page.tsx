@@ -189,12 +189,12 @@ export function HomePage() {
               <Link className="button button-primary" href="/get-a-quote">
                 Get instant freight quote
               </Link>
-              <Link
+              {/* <Link
                 className="button button-outline button-on-dark"
                 href="/customs-export-advisory"
               >
                 Book a free export health check
-              </Link>
+              </Link> */}
             </div>
             <p className="hero-note">
               Rates and transit times are confirmed by the export desk.
@@ -251,14 +251,14 @@ export function HomePage() {
               <span>active Indian exporters*</span>
             </div>
             <div role="listitem">
-              <strong>[200+]</strong>
+              <strong>200+</strong>
               <span>countries via postal and carrier tie-ups*</span>
             </div>
           </div>
-          <p className="fine-print">
+          {/* <p className="fine-print">
             *Figures are supplied by M5C and should be confirmed before
             publication.
-          </p>
+          </p> */}
         </div>
       </section>
 

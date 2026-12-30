@@ -56,8 +56,8 @@ export function RaiseATicketView() {
                     ? "WhatsApp the desk"
                     : "Email the desk"}
                 </a>
-                <a href="tel:+911147111700" className="btn btn-ghost">
-                  Call +91 11 4711 1700
+                <a href={`tel:${siteConfig.phoneLink}`} className="btn btn-ghost">
+                  Call {siteConfig.phone}
                 </a>
               </div>
             </div>
