@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import type { FormEvent } from "react";
+import { toast } from "react-toastify";
 import { AdminSidebar, type AdminView } from "@/components/admin/admin-sidebar";
 import { BlogManager } from "@/components/admin/blog-manager";
 import {
@@ -41,13 +42,12 @@ export function AdminPanel() {
   const [tickets, setTickets] = useState<TicketItem[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<TicketItem | null>(null);
   const [ticketNoteDraft, setTicketNoteDraft] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
-
   const notify = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => {
-      setToast((prev) => (prev === msg ? null : prev));
-    }, 3500);
+    if (/fail|error|unable|invalid|unsupported|blocked/i.test(msg)) {
+      toast.error(msg);
+    } else {
+      toast.success(msg);
+    }
   }, []);
   const [seaFreight, setSeaFreight] = useState<SeaFreightItem[]>([]);
   const [selectedSea, setSelectedSea] = useState<SeaFreightItem | null>(null);
@@ -158,9 +158,12 @@ export function AdminPanel() {
       setAdminName(res.admin.name || "Administrator");
       setAdminEmail(res.admin.email || "admin@m5clogs.com");
       setAuthenticated(true);
+      toast.success("Signed in successfully");
       await loadAll();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Login failed");
+      const msg = e instanceof Error ? e.message : "Login failed";
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -178,6 +181,7 @@ export function AdminPanel() {
     setSeaFreight([]);
     setSelectedSea(null);
     setView("Dashboard");
+    toast.info("Signed out");
   }
 
   async function updateContactStatus(
@@ -189,8 +193,10 @@ export function AdminPanel() {
     );
     try {
       await api.updateContactStatus(id, status);
+      toast.success(`Enquiry marked as ${status}`);
     } catch (e) {
       console.error(e);
+      toast.error("Failed to update enquiry status");
       loadAll();
     }
   }
@@ -207,8 +213,12 @@ export function AdminPanel() {
     );
     try {
       await api.updateQuote(id, { ...body, verifiedBy: adminName });
+      toast.success(
+        body.status ? `Quote marked as ${body.status}` : "Quote notes saved",
+      );
     } catch (e) {
       console.error(e);
+      toast.error("Failed to update quote");
       loadAll();
     }
   }
@@ -230,8 +240,12 @@ export function AdminPanel() {
     );
     try {
       await api.updateTicket(id, { ...body, handledBy: adminName });
+      toast.success(
+        body.status ? `Ticket marked as ${body.status}` : "Ticket notes saved",
+      );
     } catch (e) {
       console.error(e);
+      toast.error("Failed to update ticket");
       loadAll();
     }
   }
@@ -253,8 +267,14 @@ export function AdminPanel() {
     );
     try {
       await api.updateSeaFreight(id, { ...body, verifiedBy: adminName });
+      toast.success(
+        body.status
+          ? `Sea freight enquiry marked as ${body.status}`
+          : "Sea freight notes saved",
+      );
     } catch (e) {
       console.error(e);
+      toast.error("Failed to update sea freight enquiry");
       loadAll();
     }
   }
@@ -267,7 +287,7 @@ export function AdminPanel() {
   // ---------- Excel export helper ----------
   function downloadExcel(filename: string, rows: Record<string, unknown>[]) {
     if (!rows || rows.length === 0) {
-      alert("Nothing to download yet.");
+      toast.info("Nothing to download yet.");
       return;
     }
     const headers = Array.from(
@@ -297,6 +317,7 @@ export function AdminPanel() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    toast.success(`Exported ${rows.length} row${rows.length === 1 ? "" : "s"} to Excel`);
   }
 
   function exportQuotes() {
@@ -1908,11 +1929,6 @@ export function AdminPanel() {
           </section>
         )}
       </section>
-      {toast ? (
-        <div className="adm-toast" role="status" aria-live="polite">
-          {toast}
-        </div>
-      ) : null}
     </main>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
 import { siteConfig } from "@/lib/site-config";
 import { api } from "@/lib/api";
 
@@ -13,15 +14,7 @@ type LeadFormProps = {
 export function LeadForm({ kind }: LeadFormProps) {
   const [message, setMessage] = useState("");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
-  const [showToast, setShowToast] = useState(false);
   const isHealthCheck = kind === "health-check";
-
-  useEffect(() => {
-    if (!showToast) return;
-
-    const timeout = window.setTimeout(() => setShowToast(false), 4000);
-    return () => window.clearTimeout(timeout);
-  }, [showToast]);
 
   function fieldClass(name: string, full = false) {
     return [
@@ -41,6 +34,7 @@ export function LeadForm({ kind }: LeadFormProps) {
   function fallbackSend(details: string, subject: string) {
     if (!isHealthCheck && siteConfig.whatsappNumber) {
       setMessage("Opening WhatsApp so you can send this to the export desk.");
+      toast.info("Opening WhatsApp so you can send your enquiry.");
       window.open(
         `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(details)}`,
         "_blank",
@@ -51,6 +45,7 @@ export function LeadForm({ kind }: LeadFormProps) {
     setMessage(
       "Your email app will open with your request. The enquiry is sent only after you send the email.",
     );
+    toast.info("Opening your email app to send the enquiry.");
     window.location.href = `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(details)}`;
   }
 
@@ -79,6 +74,7 @@ export function LeadForm({ kind }: LeadFormProps) {
 
       setInvalidFields(invalidControls.map((control) => control.name));
       if (invalidControls.length > 0) {
+        toast.warning("Please fill in the highlighted required fields.");
         invalidControls[0].focus();
         return;
       }
@@ -113,7 +109,11 @@ export function LeadForm({ kind }: LeadFormProps) {
     try {
       await api.submitContact(payload);
       form.reset();
-      setShowToast(true);
+      toast.success(
+        isHealthCheck
+          ? "Health check request submitted! Our team will contact you shortly."
+          : "Message sent! We'll reply during working hours.",
+      );
       setMessage(
         isHealthCheck
           ? "Thanks — your health check request is in. We'll be in touch shortly."
@@ -129,15 +129,6 @@ export function LeadForm({ kind }: LeadFormProps) {
 
   return (
     <>
-      {showToast && (
-        <div aria-live="polite" className="lead-form-toast" role="status">
-          <span aria-hidden="true">✓</span>
-          <div>
-            <strong>Form submitted successfully</strong>
-            <p>Thank you. Our team will contact you shortly.</p>
-          </div>
-        </div>
-      )}
       <form
         className="form-card"
         noValidate={!isHealthCheck}

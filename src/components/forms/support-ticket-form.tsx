@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
 import { siteConfig } from "@/lib/site-config";
 import { api } from "@/lib/api";
 
@@ -53,6 +54,7 @@ export function SupportTicketForm() {
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
+      toast.warning("Please complete the highlighted required fields.");
       const firstInvalidName = Object.keys(nextErrors)[0];
       if (firstInvalidName) {
         const firstInvalidField = form.elements.namedItem(firstInvalidName);
@@ -87,11 +89,13 @@ export function SupportTicketForm() {
           `Details: ${details}`,
         ].join("\n");
         setSuccess({ reference: res.reference, summary });
+        toast.success(`Ticket raised! Reference: ${res.reference}`);
       })
       .catch((e) => {
-        setSubmitError(
-          e instanceof Error ? e.message : "Could not raise your ticket.",
-        );
+        const msg =
+          e instanceof Error ? e.message : "Could not raise your ticket.";
+        setSubmitError(msg);
+        toast.error(msg);
       })
       .finally(() => setSubmitting(false));
   }
