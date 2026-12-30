@@ -226,15 +226,12 @@ export const api = {
     request<{ ok: boolean }>(`/api/tickets/${id}`, { method: "DELETE" }),
 
   // ---------- Blogs ----------
-  blogs: () => request<{ success: boolean; data: BlogPost[] }>("/api/admin/blogs"),
+  blogs: () =>
+    request<{ success: boolean; data: BlogPost[] }>("/api/admin/blogs"),
 
   createBlog: (payload: BlogPost) =>
     request<{ success: boolean; data?: BlogPost; message?: string }>(
       "/api/admin/blogs",
-  // ---------- Sea freight enquiries ----------
-  submitSeaFreight: (payload: Record<string, unknown>) =>
-    request<{ ok: boolean; id: string; reference: string }>(
-      "/api/sea-freight",
       {
         method: "POST",
         body: JSON.stringify(payload),
@@ -257,13 +254,26 @@ export const api = {
     ),
 
   uploadImage: (dataUri: string) =>
-    request<{ url?: string; publicId?: string; error?: string; message?: string }>(
-      "/api/admin/upload",
+    request<{
+      url?: string;
+      publicId?: string;
+      error?: string;
+      message?: string;
+    }>("/api/admin/upload", {
+      method: "POST",
+      body: JSON.stringify({ dataUri }),
+    }),
+
+  // ---------- Sea freight enquiries ----------
+  submitSeaFreight: (payload: Record<string, unknown>) =>
+    request<{ ok: boolean; id: string; reference: string }>(
+      "/api/sea-freight",
       {
         method: "POST",
-        body: JSON.stringify({ dataUri }),
+        body: JSON.stringify(payload),
       },
     ),
+
   seaFreight: (status?: string) =>
     request<{ items: SeaFreightItem[] }>(
       `/api/sea-freight${status ? `?status=${status}` : ""}`,
