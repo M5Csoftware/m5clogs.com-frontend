@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
 import { siteConfig } from "@/lib/site-config";
 import { api } from "@/lib/api";
 
@@ -113,13 +114,17 @@ export function SeaFreightForm() {
           `Incoterm: ${payload.incoterm}`,
         ].join("\n");
         setSuccess({ reference: res.reference, summary });
+        toast.success(
+          `Sea freight enquiry submitted! Reference: ${res.reference}`,
+        );
       })
       .catch((e) => {
-        setSubmitError(
+        const msg =
           e instanceof Error
             ? e.message
-            : "Could not submit your sea freight enquiry.",
-        );
+            : "Could not submit your sea freight enquiry.";
+        setSubmitError(msg);
+        toast.error(msg);
       })
       .finally(() => setSubmitting(false));
   }

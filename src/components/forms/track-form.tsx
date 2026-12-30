@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { toast } from "react-toastify";
 import { siteConfig } from "@/lib/site-config";
 
 export function TrackForm() {
@@ -16,7 +17,9 @@ export function TrackForm() {
       .filter(Boolean);
 
     if (!references.length) {
-      setMessage("Enter an AWB, container or M5C reference number.");
+      const msg = "Enter an AWB, container or M5C reference number.";
+      setMessage(msg);
+      toast.warning(msg);
       return;
     }
 
@@ -24,13 +27,15 @@ export function TrackForm() {
       (item) => !/^[A-Za-z0-9-]{6,20}$/.test(item),
     );
     if (invalid.length) {
-      setMessage(
-        `Check ${invalid.join(", ")}: tracking numbers use 6 to 20 letters, digits or hyphens.`,
-      );
+      const msg = `Check ${invalid.join(", ")}: tracking numbers use 6 to 20 letters, digits or hyphens.`;
+      setMessage(msg);
+      toast.error(msg);
       return;
     }
 
-    setMessage(`Opening tracking for ${references.join(", ")}…`);
+    const msg = `Opening tracking for ${references.join(", ")}…`;
+    setMessage(msg);
+    toast.info(msg);
     window.open(
       `${siteConfig.trackingUrl}${encodeURIComponent(references.join(","))}`,
       "_blank",

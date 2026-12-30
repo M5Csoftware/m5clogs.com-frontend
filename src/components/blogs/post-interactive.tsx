@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 export interface TocHeading {
   id: string;
@@ -68,8 +69,10 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
     try {
       await navigator.clipboard.writeText(url);
       setCopiedText("Link copied");
+      toast.success("Article link copied to clipboard");
     } catch {
       setCopiedText(url);
+      toast.error("Could not copy link automatically");
     }
   };
 

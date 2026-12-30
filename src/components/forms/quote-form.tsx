@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
 import { siteConfig } from "@/lib/site-config";
 import { api } from "@/lib/api";
 
@@ -148,6 +149,7 @@ export function QuoteForm() {
     api
       .submitQuote(payload)
       .then((res) => {
+        toast.success(`Quote request submitted! Reference: ${res.reference}`);
         setResult({
           actualWeight,
           volumetricWeight,
@@ -159,11 +161,12 @@ export function QuoteForm() {
         });
       })
       .catch((e) => {
-        setSubmitError(
+        const msg =
           e instanceof Error
             ? e.message
-            : "Could not submit your quote request.",
-        );
+            : "Could not submit your quote request.";
+        setSubmitError(msg);
+        toast.error(msg);
       })
       .finally(() => setSubmitting(false));
   }
