@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import type { FormEvent } from "react";
 import { AdminSidebar, type AdminView } from "@/components/admin/admin-sidebar";
+import { BlogManager } from "@/components/admin/blog-manager";
 import {
   api,
   setToken,
@@ -40,6 +41,14 @@ export function AdminPanel() {
   const [tickets, setTickets] = useState<TicketItem[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<TicketItem | null>(null);
   const [ticketNoteDraft, setTicketNoteDraft] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+
+  const notify = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3500);
+  }, []);
   const [seaFreight, setSeaFreight] = useState<SeaFreightItem[]>([]);
   const [selectedSea, setSelectedSea] = useState<SeaFreightItem | null>(null);
   const [seaNoteDraft, setSeaNoteDraft] = useState("");
@@ -1887,6 +1896,8 @@ export function AdminPanel() {
           </>
         )}
 
+        {view === "Blogs" && <BlogManager onNotify={notify} />}
+
         {(view === "Customers" || view === "Settings") && (
           <section
             className="admin-card"
@@ -1897,6 +1908,11 @@ export function AdminPanel() {
           </section>
         )}
       </section>
+      {toast ? (
+        <div className="adm-toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      ) : null}
     </main>
   );
 }
