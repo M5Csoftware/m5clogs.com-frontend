@@ -1,3 +1,5 @@
+import type { BlogPost } from "./blogs";
+
 const TOKEN_KEY = "m5c-admin-token";
 
 export function getToken() {
@@ -198,4 +200,40 @@ export const api = {
 
   deleteTicket: (id: string) =>
     request<{ ok: boolean }>(`/api/tickets/${id}`, { method: "DELETE" }),
+
+  // ---------- Blogs ----------
+  blogs: () => request<{ success: boolean; data: BlogPost[] }>("/api/admin/blogs"),
+
+  createBlog: (payload: BlogPost) =>
+    request<{ success: boolean; data?: BlogPost; message?: string }>(
+      "/api/admin/blogs",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  updateBlog: (id: string, payload: BlogPost) =>
+    request<{ success: boolean; data?: BlogPost; message?: string }>(
+      `/api/admin/blogs/${encodeURIComponent(id)}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  deleteBlog: (id: string) =>
+    request<{ success: boolean; message?: string }>(
+      `/api/admin/blogs/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    ),
+
+  uploadImage: (dataUri: string) =>
+    request<{ url?: string; publicId?: string; error?: string; message?: string }>(
+      "/api/admin/upload",
+      {
+        method: "POST",
+        body: JSON.stringify({ dataUri }),
+      },
+    ),
 };

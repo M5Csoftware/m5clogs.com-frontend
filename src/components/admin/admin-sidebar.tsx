@@ -6,6 +6,7 @@ export type AdminView =
   | "Contacts"
   | "Shipments"
   | "Tickets"
+  | "Blogs"
   | "Customers"
   | "Settings";
 
@@ -21,6 +22,7 @@ export const adminSidebarItems: { label: AdminView; icon: string }[] = [
   { label: "Contacts", icon: "✉" },
   { label: "Shipments", icon: "◇" },
   { label: "Tickets", icon: "◫" },
+  { label: "Blogs", icon: "✎" },
   { label: "Customers", icon: "○" },
   { label: "Settings", icon: "⚙" },
 ];

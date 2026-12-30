@@ -53,6 +53,7 @@ export function SiteFooter() {
             <h2>Company</h2>
             <ul>
               <li><Link href="/about">About</Link></li>
+              <li><Link href="/insights">Insights</Link></li>
               <li><Link href="/contact">Contact</Link></li>
               <li><Link href="/get-a-quote">Get a quote</Link></li>
               <li><a href="https://portal.m5clogs.com/" rel="noopener noreferrer" target="_blank">Courier login</a></li>

@@ -130,6 +130,7 @@ export function SiteHeader() {
                 onToggle={() => toggle("features-mobile")}
               />
               <Link href="/ecommerce-export-shipping">Pricing</Link>
+              <Link href="/insights">Insights</Link>
               <Link href="/about">About</Link>
               <Link href="/contact">Contact</Link>
               <div className="nav-actions">
@@ -165,6 +166,7 @@ export function SiteHeader() {
               onToggle={() => toggle("features")}
             />
             <Link href="/ecommerce-export-shipping">Pricing</Link>
+            <Link href="/insights">Insights</Link>
             <Link href="/about">About</Link>
             <Link href="/contact">Contact</Link>
             <Link className="text-link" href="/track">
