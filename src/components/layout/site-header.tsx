@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { Route } from "next";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { featureLinks, serviceLinks } from "@/lib/site-config";
 
 type DropdownItem = {
@@ -102,15 +102,8 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container">
         <nav ref={navRef} aria-label="Main navigation" className="site-nav">
-          <Link aria-label="M5C Logistics home" className="brand" href="/">
-            <Image
-              alt="M5C Logistics"
-              className="brand-logo"
-              height={35}
-              priority
-              src="/m5c-logo.png"
-              width={196}
-            />
+          <Link aria-label="M5 Continent Logistics Solution home" className="brand" href="/">
+            <BrandLogo size={40} />
           </Link>
 
           {/* Mobile menu */}
