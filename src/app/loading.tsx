@@ -1,10 +1,11 @@
+import { BrandLogo } from "@/components/layout/brand-logo";
+
 export default function Loading() {
   return (
     <div className="m5c-loader" role="status" aria-live="polite" aria-label="Loading page">
       <div className="m5c-loader-card">
         <div className="m5c-loader-brand">
-          <span className="m5c-loader-mark">M5C</span>
-          <span className="m5c-loader-title">M5C Logistics</span>
+          <BrandLogo size={40} />
         </div>
 
         <div className="m5c-loader-route" aria-hidden="true">

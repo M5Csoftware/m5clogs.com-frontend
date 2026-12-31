@@ -3701,3 +3701,72 @@ body:has(.admin-shell) .m5c-scroll-top {
     transform: none !important;
   }
 }
+
+/* =====================================================================
+   Brand Logo (matches m5clogs-web-frontend)
+   ===================================================================== */
+.m5c-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.m5c-brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.05;
+}
+
+.m5c-brand-text b {
+  font-family: "Sansation", var(--font-lato), Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--navy);
+}
+
+.m5c-brand-text small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+  padding-left: 1px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.m5c-brand-logo.is-invert .m5c-brand-text b {
+  color: #fff;
+}
+
+.m5c-brand-logo.is-invert .m5c-brand-text small {
+  color: #b9bec7;
+}
+
+@media (max-width: 640px) {
+  .m5c-brand-logo {
+    gap: 8px;
+  }
+
+  .m5c-brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .m5c-brand-text b {
+    font-size: 1.15rem;
+  }
+
+  .m5c-brand-text small {
+    font-size: 0.56rem;
+    letter-spacing: 0.02em;
+  }
+}

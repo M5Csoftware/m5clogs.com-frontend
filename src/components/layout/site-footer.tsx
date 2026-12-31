@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { featureLinks, serviceLinks, siteConfig } from "@/lib/site-config";
 
 // Paste real profile URLs. Icons with an empty URL are hidden.
@@ -11,12 +11,8 @@ export function SiteFooter() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Link className="brand brand-footer" href="/">
-              <Image alt="" height={48} src="/logo.svg" style={{ height: 48, width: "auto" }} width={45} />
-              <span className="brand-copy">
-                <strong>M5C Logistics</strong>
-                <small>Every route. Every rule. Handled.</small>
-              </span>
+            <Link className="brand brand-footer" href="/" aria-label="M5 Continent Logistics Solution home">
+              <BrandLogo size={44} invert />
             </Link>
             <p className="footer-summary">
               Export shipping and logistics from India, from a single parcel to a full container.
