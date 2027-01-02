@@ -3,6 +3,7 @@ import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { LeadForm } from "@/components/forms/lead-form";
+import { SitePhoto } from "../site-photo";
 
 export function CustomsExportAdvisoryView() {
   return (
@@ -31,77 +32,13 @@ export function CustomsExportAdvisoryView() {
               </a>
             </div>
           </div>
-          <div aria-hidden="true">
-            <svg viewBox="0 0 320 240">
-              <rect
-                x="80"
-                y="20"
-                width="160"
-                height="200"
-                rx="10"
-                fill="#fff"
-              />
-              <rect
-                x="100"
-                y="46"
-                width="90"
-                height="10"
-                rx="5"
-                fill="#1D1D1D"
-              />
-              <rect
-                x="100"
-                y="70"
-                width="120"
-                height="6"
-                rx="3"
-                fill="#EEF1F5"
-              />
-              <rect
-                x="100"
-                y="84"
-                width="110"
-                height="6"
-                rx="3"
-                fill="#EEF1F5"
-              />
-              <rect
-                x="100"
-                y="98"
-                width="120"
-                height="6"
-                rx="3"
-                fill="#EEF1F5"
-              />
-              <text
-                x="100"
-                y="134"
-                fontFamily="Lato, sans-serif"
-                fontSize="12"
-                fill="#3E4A5B"
-              >
-                CSB-V · LEO
-              </text>
-              <circle
-                cx="200"
-                cy="176"
-                r="30"
-                fill="none"
-                stroke="#E92147"
-                strokeWidth="3"
-              />
-              <text
-                x="200"
-                y="181"
-                textAnchor="middle"
-                fontFamily="Sansation, Lato, sans-serif"
-                fontWeight="800"
-                fontSize="13"
-                fill="#E92147"
-              >
-                CLEARED
-              </text>
-            </svg>
+          <div className="ph-photo">
+            <SitePhoto
+              name="export-documents-stamp"
+              alt="Export invoice and customs declaration documents being stamped"
+              priority
+              sizes="(max-width: 860px) 100vw, 480px"
+            />
           </div>
         </div>
       </section>

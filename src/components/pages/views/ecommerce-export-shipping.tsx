@@ -3,6 +3,7 @@ import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { siteConfig } from "@/lib/site-config";
+import { SitePhoto } from "../site-photo";
 
 export function EcommerceExportShippingView() {
   return (
@@ -41,51 +42,13 @@ export function EcommerceExportShippingView() {
               your parcel&apos;s weight and destination.
             </p>
           </div>
-          <div aria-hidden="true">
-            <svg viewBox="0 0 320 260">
-              <rect
-                x="30"
-                y="40"
-                width="190"
-                height="190"
-                rx="16"
-                fill="#282828"
-                stroke="rgba(255,255,255,.12)"
-              />
-              <path d="M70 110 L125 85 L180 110 L125 135 Z" fill="#F2C47A" />
-              <path d="M70 110 L125 135 L125 195 L70 170 Z" fill="#E3A649" />
-              <path d="M180 110 L125 135 L125 195 L180 170 Z" fill="#B8781F" />
-              <rect
-                x="86"
-                y="128"
-                width="30"
-                height="20"
-                fill="#fff"
-                transform="skewY(25)"
-              />
-              <circle
-                cx="250"
-                cy="70"
-                r="34"
-                fill="none"
-                stroke="#E92147"
-                strokeWidth="2.5"
-              />
-              <path
-                d="M228 70h44M250 48c9 6 9 38 0 44M250 48c-9 6-9 38 0 44"
-                stroke="#E92147"
-                strokeWidth="2"
-                fill="none"
-              />
-              <path
-                d="M180 140 C 220 140, 230 110, 236 100"
-                stroke="#E92147"
-                strokeWidth="2.5"
-                strokeDasharray="2 7"
-                fill="none"
-                strokeLinecap="round"
-              />
-            </svg>
+          <div className="ph-photo">
+            <SitePhoto
+              name="ecommerce-seller-packing"
+              alt="Indian online seller packing handmade products for international shipping"
+              priority
+              sizes="(max-width: 860px) 100vw, 480px"
+            />
           </div>
         </div>
       </section>
@@ -132,83 +95,12 @@ export function EcommerceExportShippingView() {
             <h2 id="ec-sol">One partner, the right route for every order</h2>
           </div>
           <div className="feature" data-reveal>
-            <div className="f-art art-panel" aria-hidden="true">
-              <svg viewBox="0 0 360 200">
-                <rect
-                  x="20"
-                  y="40"
-                  width="150"
-                  height="120"
-                  rx="12"
-                  fill="#fff"
-                  stroke="#EEF1F5"
-                  strokeWidth="2"
-                />
-                <text
-                  x="40"
-                  y="72"
-                  fontFamily="Lato, sans-serif"
-                  fontSize="12"
-                  fill="#64748B"
-                >
-                  Postal
-                </text>
-                <text
-                  x="40"
-                  y="100"
-                  fontFamily="Sansation, Lato, sans-serif"
-                  fontWeight="800"
-                  fontSize="24"
-                  fill="#1D1D1D"
-                >
-                  Quote
-                </text>
-                <text
-                  x="40"
-                  y="128"
-                  fontFamily="Lato, sans-serif"
-                  fontSize="12"
-                  fill="#64748B"
-                >
-                  By destination
-                </text>
-                <rect
-                  x="190"
-                  y="40"
-                  width="150"
-                  height="120"
-                  rx="12"
-                  fill="#1D1D1D"
-                />
-                <text
-                  x="210"
-                  y="72"
-                  fontFamily="Lato, sans-serif"
-                  fontSize="12"
-                  fill="#A6A6A6"
-                >
-                  Express
-                </text>
-                <text
-                  x="210"
-                  y="100"
-                  fontFamily="Sansation, Lato, sans-serif"
-                  fontWeight="800"
-                  fontSize="24"
-                  fill="#E92147"
-                >
-                  Quote
-                </text>
-                <text
-                  x="210"
-                  y="128"
-                  fontFamily="Lato, sans-serif"
-                  fontSize="12"
-                  fill="#A6A6A6"
-                >
-                  By destination
-                </text>
-              </svg>
+            <div className="f-art f-photo">
+              <SitePhoto
+                name="pricing-calculator"
+                alt="Comparing postal and express shipping rates and parcel weight"
+                sizes="(max-width: 860px) 100vw, 560px"
+              />
             </div>
             <div>
               <h3>Postal when it saves, express when it matters</h3>
@@ -221,75 +113,12 @@ export function EcommerceExportShippingView() {
             </div>
           </div>
           <div className="feature flip" data-reveal>
-            <div className="f-art art-panel" aria-hidden="true">
-              <svg viewBox="0 0 360 200">
-                <rect
-                  x="110"
-                  y="20"
-                  width="140"
-                  height="170"
-                  rx="8"
-                  fill="#fff"
-                  stroke="#EEF1F5"
-                  strokeWidth="2"
-                />
-                <rect
-                  x="128"
-                  y="44"
-                  width="80"
-                  height="8"
-                  rx="4"
-                  fill="#1D1D1D"
-                />
-                <rect
-                  x="128"
-                  y="64"
-                  width="104"
-                  height="6"
-                  rx="3"
-                  fill="#EEF1F5"
-                />
-                <rect
-                  x="128"
-                  y="78"
-                  width="96"
-                  height="6"
-                  rx="3"
-                  fill="#EEF1F5"
-                />
-                <rect
-                  x="128"
-                  y="92"
-                  width="104"
-                  height="6"
-                  rx="3"
-                  fill="#EEF1F5"
-                />
-                <text
-                  x="128"
-                  y="124"
-                  fontFamily="Lato, sans-serif"
-                  fontSize="11"
-                  fill="#3E4A5B"
-                >
-                  HS 7113.11
-                </text>
-                <circle
-                  cx="222"
-                  cy="152"
-                  r="26"
-                  fill="none"
-                  stroke="#0E7C70"
-                  strokeWidth="3"
-                />
-                <path
-                  d="M210 152l8 8 14-14"
-                  stroke="#0E7C70"
-                  strokeWidth="3"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </svg>
+            <div className="f-art f-photo">
+              <SitePhoto
+                name="customs-document-check"
+                alt="Customs specialist reviewing export invoices and HS codes before pickup"
+                sizes="(max-width: 860px) 100vw, 560px"
+              />
             </div>
             <div>
               <h3>Customs checked before pickup, not after a hold</h3>
@@ -301,57 +130,12 @@ export function EcommerceExportShippingView() {
             </div>
           </div>
           <div className="feature" data-reveal>
-            <div className="f-art art-panel" aria-hidden="true">
-              <svg viewBox="0 0 360 200">
-                <rect
-                  x="60"
-                  y="50"
-                  width="240"
-                  height="100"
-                  rx="12"
-                  fill="#fff"
-                  stroke="#EEF1F5"
-                  strokeWidth="2"
-                />
-                <text
-                  x="84"
-                  y="88"
-                  fontFamily="Lato, sans-serif"
-                  fontSize="13"
-                  fill="#64748B"
-                >
-                  Duty due at door
-                </text>
-                <text
-                  x="84"
-                  y="122"
-                  fontFamily="Sansation, Lato, sans-serif"
-                  fontWeight="800"
-                  fontSize="28"
-                  fill="#0E7C70"
-                >
-                  ₹0
-                </text>
-                <rect
-                  x="210"
-                  y="96"
-                  width="70"
-                  height="30"
-                  rx="15"
-                  fill="#E3F2EF"
-                />
-                <text
-                  x="245"
-                  y="116"
-                  textAnchor="middle"
-                  fontFamily="Lato, sans-serif"
-                  fontWeight="600"
-                  fontSize="12"
-                  fill="#0E7C70"
-                >
-                  DDP
-                </text>
-              </svg>
+            <div className="f-art f-photo">
+              <SitePhoto
+                name="delivery-abroad"
+                alt="International parcel delivered smoothly to an overseas buyer's door"
+                sizes="(max-width: 860px) 100vw, 560px"
+              />
             </div>
             <div>
               <h3>DDP so your buyer never pays at the door</h3>
@@ -362,36 +146,12 @@ export function EcommerceExportShippingView() {
             </div>
           </div>
           <div className="feature flip" data-reveal>
-            <div className="f-art art-panel" aria-hidden="true">
-              <svg viewBox="0 0 360 200">
-                <g fill="#E3A649">
-                  <rect x="40" y="60" width="34" height="28" rx="3" />
-                  <rect x="40" y="100" width="34" height="28" rx="3" />
-                  <rect x="86" y="80" width="34" height="28" rx="3" />
-                </g>
-                <path
-                  d="M130 96 H210"
-                  stroke="#E92147"
-                  strokeWidth="2.5"
-                  strokeDasharray="2 7"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M204 88l10 8-10 8"
-                  fill="none"
-                  stroke="#E92147"
-                  strokeWidth="2.5"
-                />
-                <rect
-                  x="230"
-                  y="56"
-                  width="90"
-                  height="80"
-                  rx="6"
-                  fill="#B8781F"
-                />
-                <path d="M230 76h90" stroke="#E3A649" strokeWidth="6" />
-              </svg>
+            <div className="f-art f-photo">
+              <SitePhoto
+                name="returns-sorting"
+                alt="Warehouse team sorting and consolidating international returns"
+                sizes="(max-width: 860px) 100vw, 560px"
+              />
             </div>
             <div>
               <h3>Returns that come home in one box</h3>

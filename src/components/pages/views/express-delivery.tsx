@@ -3,12 +3,22 @@ import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { siteConfig } from "@/lib/site-config";
+import { SitePhoto } from "../site-photo";
 
 export function ExpressDeliveryView() {
   return (
     <main id="main" className="m5c-page">
       <HomeMotion />
       <section className="page-hero">
+        <div className="page-hero-bg" aria-hidden="true">
+          <SitePhoto
+            name="pickup-van-loading"
+            alt=""
+            decorative
+            priority
+            sizes="100vw"
+          />
+        </div>
         <div className="wrap">
           <nav className="crumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link> › Services › Express delivery
@@ -39,55 +49,11 @@ export function ExpressDeliveryView() {
           <div className="trio">
             <div className="media-card" data-reveal>
               <div className="card-media">
-                <svg
-                  viewBox="0 0 320 180"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="320" height="180" fill="#F4F4F4" />
-                  <rect x="0" y="150" width="320" height="30" fill="#E6E6E6" />
-                  <g transform="translate(90 64) scale(1.1)">
-                    <path d="M30 0 L60 15 L30 30 L0 15Z" fill="#F2C47A" />
-                    <path d="M0 15 L30 30 L30 65 L0 50Z" fill="#E3A649" />
-                    <path d="M60 15 L30 30 L30 65 L60 50Z" fill="#B8781F" />
-                    <path
-                      d="M15 7.5 L45 22.5 L45 30 L15 15Z"
-                      fill="#FFFFFF"
-                      fillOpacity=".5"
-                    />
-                  </g>
-                  <g transform="translate(150 78) scale(0.8)">
-                    <path d="M30 0 L60 15 L30 30 L0 15Z" fill="#F2C47A" />
-                    <path d="M0 15 L30 30 L30 65 L0 50Z" fill="#E3A649" />
-                    <path d="M60 15 L30 30 L30 65 L60 50Z" fill="#B8781F" />
-                    <path
-                      d="M15 7.5 L45 22.5 L45 30 L15 15Z"
-                      fill="#FFFFFF"
-                      fillOpacity=".5"
-                    />
-                  </g>
-                  <rect
-                    x="196"
-                    y="46"
-                    width="78"
-                    height="52"
-                    rx="6"
-                    fill="#FFFFFF"
-                    stroke="#E6E6E6"
-                    strokeWidth="2"
-                  />
-                  <text
-                    x="235"
-                    y="78"
-                    textAnchor="middle"
-                    fontFamily="Sansation,Lato,sans-serif"
-                    fontWeight="700"
-                    fontSize="14"
-                    fill="#E92147"
-                  >
-                    SAMPLE
-                  </text>
-                </svg>
+                <SitePhoto
+                  name="business-samples"
+                  alt="Product samples packed and ready for express overseas delivery"
+                  sizes="(max-width: 860px) 100vw, 33vw"
+                />
               </div>
               <div className="mc-body">
                 <h3>Samples for buyers</h3>
@@ -99,38 +65,11 @@ export function ExpressDeliveryView() {
             </div>
             <div className="media-card" data-reveal>
               <div className="card-media">
-                <svg
-                  viewBox="0 0 320 180"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="320" height="180" fill="#F4F4F4" />
-                  <rect
-                    x="92"
-                    y="44"
-                    width="136"
-                    height="96"
-                    rx="6"
-                    fill="#FFFFFF"
-                    stroke="#E6E6E6"
-                    strokeWidth="2"
-                  />
-                  <path
-                    d="M92 50 L160 100 L228 50"
-                    fill="none"
-                    stroke="#1D1D1D"
-                    strokeWidth="4"
-                  />
-                  <circle cx="228" cy="132" r="22" fill="#E92147" />
-                  <path
-                    d="M218 132l7 7 13-14"
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <SitePhoto
+                  name="export-documents-stamp"
+                  alt="Urgent contracts and export documents being cleared"
+                  sizes="(max-width: 860px) 100vw, 33vw"
+                />
               </div>
               <div className="mc-body">
                 <h3>Urgent documents</h3>
@@ -142,30 +81,11 @@ export function ExpressDeliveryView() {
             </div>
             <div className="media-card" data-reveal>
               <div className="card-media">
-                <svg
-                  viewBox="0 0 320 180"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="320" height="180" fill="#F4F4F4" />
-                  <rect x="0" y="150" width="320" height="30" fill="#E6E6E6" />
-                  <rect
-                    x="110"
-                    y="82"
-                    width="100"
-                    height="62"
-                    rx="6"
-                    fill="#1D1D1D"
-                  />
-                  <path d="M110 82 L130 52 H190 L210 82Z" fill="#3A3A3A" />
-                  <path d="M160 92 l14 14 -14 22 -14 -22z" fill="#E92147" />
-                  <path
-                    d="M146 106h28"
-                    stroke="#FFFFFF"
-                    strokeWidth="2"
-                    strokeOpacity=".6"
-                  />
-                </svg>
+                <SitePhoto
+                  name="jewellery-packing"
+                  alt="High-value jewellery being carefully packed for insured express shipping"
+                  sizes="(max-width: 860px) 100vw, 33vw"
+                />
               </div>
               <div className="mc-body">
                 <h3>High-value orders</h3>

@@ -913,11 +913,13 @@ a {
   pointer-events: none;
 }
 
-.about-page .ops-tile .card-media svg {
+.about-page .ops-tile .card-media svg,
+.about-page .ops-tile .card-media img {
   transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.about-page .ops-tile:hover .card-media svg {
+.about-page .ops-tile:hover .card-media svg,
+.about-page .ops-tile:hover .card-media img {
   transform: scale(1.07);
 }
 
@@ -2246,10 +2248,13 @@ a {
   inset: 0;
   overflow: hidden;
 }
-.hero-scene svg {
+.hero-scene svg,
+.hero-scene .hero-bg-photo {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
 }
 .hero-scene g {
   transform-box: view-box;
@@ -2732,7 +2737,8 @@ a {
   overflow: hidden;
   background: #f4f4f4;
 }
-.card-media svg {
+.card-media svg,
+.card-media img {
   display: block;
   width: 100%;
   height: 100%;
@@ -2740,7 +2746,9 @@ a {
   transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .svc-card:hover .card-media svg,
-.media-card:hover .card-media svg {
+.svc-card:hover .card-media img,
+.media-card:hover .card-media svg,
+.media-card:hover .card-media img {
   transform: scale(1.08);
 }
 .svc-body {
@@ -3000,6 +3008,38 @@ a {
 .page-hero > .container {
   position: relative;
   z-index: 1;
+}
+.page-hero-with-photo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.page-hero-with-photo::after {
+  display: none;
+}
+.page-hero-photo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.page-hero-photo-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+.page-hero-photo-bg::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(18 18 18 / 92%) 0%,
+    rgb(18 18 18 / 78%) 52%,
+    rgb(18 18 18 / 48%) 100%
+  );
+  content: "";
 }
 @keyframes spin {
   to {

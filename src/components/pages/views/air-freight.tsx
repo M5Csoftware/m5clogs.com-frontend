@@ -3,6 +3,7 @@ import "../site-pages.css";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { siteConfig } from "@/lib/site-config";
+import { SitePhoto } from "../site-photo";
 
 export function AirFreightView() {
   return (
@@ -31,26 +32,13 @@ export function AirFreightView() {
               </a>
             </div>
           </div>
-          <div aria-hidden="true">
-            <svg viewBox="0 0 320 240">
-              <path
-                d="M10 200 Q 160 20 310 110"
-                fill="none"
-                stroke="#E92147"
-                strokeWidth="2.5"
-                strokeDasharray="3 8"
-                strokeLinecap="round"
-              />
-              <g transform="translate(140 60) rotate(-14)">
-                <path
-                  d="M0 20 L100 14 Q116 14 116 22 Q116 30 100 30 L0 26 Z"
-                  fill="#fff"
-                />
-                <path d="M48 18 L70 -18 L82 -18 L72 18 Z" fill="#FFFFFF" />
-                <path d="M48 28 L70 64 L82 64 L72 28 Z" fill="#FFFFFF" />
-                <path d="M2 20 L-10 2 L4 2 L16 20 Z" fill="#FFFFFF" />
-              </g>
-            </svg>
+          <div className="ph-photo">
+            <SitePhoto
+              name="air-freight-night-loading"
+              alt="Air cargo pallets being loaded onto a freighter aircraft at night"
+              priority
+              sizes="(max-width: 860px) 100vw, 480px"
+            />
           </div>
         </div>
       </section>

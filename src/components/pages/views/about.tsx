@@ -2,12 +2,22 @@ import Link from "next/link";
 import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { siteConfig } from "@/lib/site-config";
+import { SitePhoto } from "../site-photo";
 
 export function AboutView() {
   return (
     <main id="main" className="about-page">
       <HomeMotion />
-      <section className="page-hero">
+      <section className="page-hero page-hero-with-photo">
+        <div className="page-hero-photo-bg" aria-hidden="true">
+          <SitePhoto
+            name="about-delhi-expressway"
+            alt=""
+            decorative
+            priority
+            sizes="100vw"
+          />
+        </div>
         <div className="container">
           <nav aria-label="Breadcrumb" className="breadcrumbs">
             <Link href="/">Home</Link>
@@ -96,34 +106,11 @@ export function AboutView() {
           <div className="ops-grid">
             <Link href="/air-freight" className="ops-tile wide" data-reveal>
               <div className="card-media">
-                <svg
-                  viewBox="0 0 320 180"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="320" height="180" fill="#F4F4F4" />
-                  <rect x="0" y="150" width="320" height="30" fill="#E6E6E6" />
-                  <path
-                    d="M20 150 C 110 40, 210 30, 300 70"
-                    fill="none"
-                    stroke="#E92147"
-                    strokeWidth="3"
-                    strokeDasharray="3 8"
-                    strokeLinecap="round"
-                  />
-                  <g transform="translate(150 46) rotate(-10)">
-                    <path
-                      d="M0 18 L96 12 Q112 12 112 20 Q112 28 96 28 L0 24Z"
-                      fill="#1D1D1D"
-                    />
-                    <path d="M48 16 L70 -16 L82 -16 L72 16Z" fill="#E92147" />
-                    <path d="M48 26 L70 58 L82 58 L72 26Z" fill="#E92147" />
-                    <path d="M2 18 L-10 0 L4 0 L16 18Z" fill="#E92147" />
-                  </g>
-                  <rect x="40" y="112" width="70" height="38" fill="#E3A649" />
-                  <rect x="58" y="112" width="10" height="38" fill="#B8781F" />
-                  <rect x="34" y="150" width="82" height="7" fill="#1D1D1D" />
-                </svg>
+                <SitePhoto
+                  name="air-freight-night-loading"
+                  alt="Air cargo pallets being loaded into a freighter aircraft at night"
+                  sizes="(max-width: 860px) 100vw, 66vw"
+                />
               </div>
               <div className="ops-cap">
                 <h3>Air freight</h3>
@@ -132,46 +119,11 @@ export function AboutView() {
             </Link>
             <Link href="/warehousing-returns" className="ops-tile" data-reveal>
               <div className="card-media">
-                <svg
-                  viewBox="0 0 320 180"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="320" height="180" fill="#F4F4F4" />
-                  <rect x="0" y="150" width="320" height="30" fill="#E6E6E6" />
-                  <path d="M50 70 L130 30 L210 70 V150 H50Z" fill="#1D1D1D" />
-                  <rect x="74" y="88" width="112" height="62" fill="#FFFFFF" />
-                  <g fill="#E3A649">
-                    <rect x="82" y="124" width="24" height="22" />
-                    <rect x="110" y="124" width="24" height="22" />
-                    <rect x="138" y="124" width="24" height="22" />
-                    <rect x="96" y="98" width="24" height="22" />
-                    <rect x="124" y="98" width="24" height="22" />
-                  </g>
-                  <circle
-                    cx="256"
-                    cy="86"
-                    r="34"
-                    fill="#FFFFFF"
-                    stroke="#E92147"
-                    strokeWidth="4"
-                  />
-                  <path
-                    d="M270 76a16 16 0 1 0 2 16"
-                    fill="none"
-                    stroke="#E92147"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M262 70l10 6-8 8"
-                    fill="none"
-                    stroke="#E92147"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <SitePhoto
+                  name="fba-pallet"
+                  alt="Export cartons stacked on a pallet inside the warehouse"
+                  sizes="(max-width: 860px) 100vw, 33vw"
+                />
               </div>
               <div className="ops-cap">
                 <h3>Warehousing</h3>
@@ -184,66 +136,11 @@ export function AboutView() {
               data-reveal
             >
               <div className="card-media">
-                <svg
-                  viewBox="0 0 320 180"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="320" height="180" fill="#F4F4F4" />
-                  <rect
-                    x="96"
-                    y="18"
-                    width="128"
-                    height="150"
-                    rx="8"
-                    fill="#FFFFFF"
-                    stroke="#E6E6E6"
-                    strokeWidth="2"
-                  />
-                  <rect
-                    x="114"
-                    y="38"
-                    width="70"
-                    height="9"
-                    rx="4"
-                    fill="#1D1D1D"
-                  />
-                  <g stroke="#BDBDBD" strokeWidth="6" strokeLinecap="round">
-                    <path d="M136 66h68M136 84h60M136 102h68" />
-                  </g>
-                  <g
-                    fill="none"
-                    stroke="#E92147"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M114 66l5 5 8-9M114 84l5 5 8-9M114 102l5 5 8-9" />
-                  </g>
-                  <g transform="rotate(-12 222 138)">
-                    <rect
-                      x="176"
-                      y="118"
-                      width="92"
-                      height="38"
-                      rx="6"
-                      fill="none"
-                      stroke="#E92147"
-                      strokeWidth="4"
-                    />
-                    <text
-                      x="222"
-                      y="143"
-                      textAnchor="middle"
-                      fontFamily="Sansation,Lato,sans-serif"
-                      fontWeight="700"
-                      fontSize="16"
-                      fill="#E92147"
-                    >
-                      CLEARED
-                    </text>
-                  </g>
-                </svg>
+                <SitePhoto
+                  name="export-documents-stamp"
+                  alt="Export documentation and customs clearance desk"
+                  sizes="(max-width: 860px) 100vw, 33vw"
+                />
               </div>
               <div className="ops-cap">
                 <h3>Customs clearance</h3>
@@ -254,36 +151,11 @@ export function AboutView() {
             </Link>
             <Link href="/sea-freight" className="ops-tile wide" data-reveal>
               <div className="card-media">
-                <svg
-                  viewBox="0 0 320 180"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="320" height="180" fill="#F4F4F4" />
-                  <rect y="132" width="320" height="48" fill="#F9D3DB" />
-                  <path
-                    d="M0 134 Q 20 126 40 134 T 80 134 T 120 134 T 160 134 T 200 134 T 240 134 T 280 134 T 320 134"
-                    fill="none"
-                    stroke="#E92147"
-                    strokeWidth="2"
-                    strokeOpacity=".5"
-                  />
-                  <path d="M50 96 H272 L252 138 H70Z" fill="#1D1D1D" />
-                  <rect x="80" y="62" width="52" height="34" fill="#E92147" />
-                  <rect x="136" y="62" width="52" height="34" fill="#BDBDBD" />
-                  <rect x="192" y="62" width="52" height="34" fill="#E92147" />
-                  <rect
-                    x="108"
-                    y="30"
-                    width="52"
-                    height="32"
-                    fill="#1D1D1D"
-                    stroke="#FFFFFF"
-                    strokeWidth="2"
-                  />
-                  <rect x="164" y="30" width="52" height="32" fill="#E92147" />
-                  <rect x="250" y="44" width="16" height="52" fill="#BDBDBD" />
-                </svg>
+                <SitePhoto
+                  name="sea-freight-container-ship"
+                  alt="Container ship docked beneath gantry cranes at a sea port"
+                  sizes="(max-width: 860px) 100vw, 66vw"
+                />
               </div>
               <div className="ops-cap">
                 <h3>Sea freight</h3>
