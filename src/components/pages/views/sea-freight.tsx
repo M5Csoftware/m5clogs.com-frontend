@@ -4,6 +4,7 @@ import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { SeaFreightForm } from "@/components/forms/sea-freight-form";
 import { siteConfig } from "@/lib/site-config";
+import { SitePhoto } from "../site-photo";
 
 export function SeaFreightView() {
   return (
@@ -33,19 +34,13 @@ export function SeaFreightView() {
               </a>
             </div>
           </div>
-          <div aria-hidden="true">
-            <svg viewBox="0 0 320 240">
-              <path
-                d="M0 190 Q 26 180 52 190 T 104 190 T 156 190 T 208 190 T 260 190 T 320 190 V240 H0Z"
-                fill="#282828"
-              />
-              <path d="M40 140 H280 L262 186 H58 Z" fill="#fff" />
-              <rect x="70" y="100" width="52" height="40" fill="#FFFFFF" />
-              <rect x="126" y="100" width="52" height="40" fill="#E92147" />
-              <rect x="182" y="100" width="52" height="40" fill="#0E7C70" />
-              <rect x="98" y="58" width="52" height="40" fill="#E92147" />
-              <rect x="154" y="58" width="52" height="40" fill="#FFFFFF" />
-            </svg>
+          <div className="ph-photo">
+            <SitePhoto
+              name="sea-freight-container-ship"
+              alt="Container ship docked beneath red gantry cranes at a sea port"
+              priority
+              sizes="(max-width: 860px) 100vw, 480px"
+            />
           </div>
         </div>
       </section>

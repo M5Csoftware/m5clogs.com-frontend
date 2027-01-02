@@ -3,12 +3,22 @@ import { HomeMotion } from "../motion";
 import { waProps } from "../links";
 import { LeadForm } from "@/components/forms/lead-form";
 import { siteConfig } from "@/lib/site-config";
+import { SitePhoto } from "../site-photo";
 
 export function ContactView() {
   return (
     <main id="main">
       <HomeMotion />
-      <section className="page-hero">
+      <section className="page-hero page-hero-with-photo">
+        <div className="page-hero-photo-bg" aria-hidden="true">
+          <SitePhoto
+            name="support-agent"
+            alt=""
+            decorative
+            priority
+            sizes="100vw"
+          />
+        </div>
         <div className="container">
           <nav aria-label="Breadcrumb" className="breadcrumbs">
             <Link href="/">Home</Link>

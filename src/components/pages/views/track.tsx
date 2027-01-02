@@ -3,12 +3,22 @@ import { HomeMotion } from "../motion";
 import { waProps, portals } from "../links";
 import { TrackForm } from "@/components/forms/track-form";
 import { siteConfig } from "@/lib/site-config";
+import { SitePhoto } from "../site-photo";
 
 export function TrackView() {
   return (
     <main id="main">
       <HomeMotion />
-      <section className="page-hero">
+      <section className="page-hero page-hero-with-photo">
+        <div className="page-hero-photo-bg" aria-hidden="true">
+          <SitePhoto
+            name="tracking-phone"
+            alt=""
+            decorative
+            priority
+            sizes="100vw"
+          />
+        </div>
         <div className="container">
           <nav aria-label="Breadcrumb" className="breadcrumbs">
             <Link href="/">Home</Link>
