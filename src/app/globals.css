@@ -87,12 +87,12 @@ a {
 }
 
 .container {
-  width: min(100% - 40px, 1200px);
+  width: min(100% - 64px, 1480px);
   margin-inline: auto;
 }
 
 .narrow-container {
-  max-width: 860px;
+  max-width: 1040px;
 }
 
 .skip-link {
@@ -130,7 +130,7 @@ a {
 .announcement-close {
   position: absolute;
   top: 50%;
-  right: max(12px, calc((100vw - 1200px) / 2));
+  right: max(12px, calc((100vw - 1480px) / 2));
   transform: translateY(-50%);
   border: 0;
   background: transparent;
@@ -459,7 +459,7 @@ a {
 }
 
 .hero-copy h1 {
-  max-width: 760px;
+  max-width: 860px;
   margin-bottom: 20px;
   color: white;
   font-size: clamp(3rem, 6.6vw, 5.3rem);
@@ -479,7 +479,7 @@ a {
 }
 
 .hero-lead {
-  max-width: 620px;
+  max-width: 700px;
   margin-bottom: 25px;
   color: #d3d3d3;
   font-size: clamp(1.05rem, 2vw, 1.22rem);
@@ -2019,7 +2019,7 @@ a {
 
 @media (max-width: 640px) {
   .container {
-    width: min(100% - 32px, 1200px);
+    width: min(100% - 32px, 1480px);
   }
 
   .site-nav {

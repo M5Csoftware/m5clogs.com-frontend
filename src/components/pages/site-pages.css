@@ -1,5 +1,5 @@
 /* Styles for the inner pages, ported from the HTML. Scoped to .m5c-page so they never touch the home page, header or footer. Import AFTER globals.css. */
-:where(.m5c-page){ --brand-red:#E92147; --brand-blue:#1D1D1D; --brand-yellow:#E92147; --navy:#1D1D1D; --navy-2:#282828; --blue:#D41A3E; --blue-d:#B8152F; --amber:#FFFFFF; --ink:#000000; --teal:#0E7C70; --red:#B42318; --steel7:#3E4A5B; --steel5:#64748B; --steel1:#EEF1F5; --paper:#F7F8FA; --white:#fff; --f-display:'Sansation','Lato',system-ui,sans-serif; --f-body:'Lato',system-ui,sans-serif; --f-data:'Lato',system-ui,sans-serif; --r-sm:6px; --r-md:12px; --r-lg:20px; --shadow:0 1px 2px rgba(10,27,51,.06),0 4px 12px rgba(10,27,51,.06); --wrap:1200px;;font-family:var(--f-body);font-size:16px;line-height:1.6;color:var(--steel7);background:var(--white);-webkit-font-smoothing:antialiased}
+:where(.m5c-page){ --brand-red:#E92147; --brand-blue:#1D1D1D; --brand-yellow:#E92147; --navy:#1D1D1D; --navy-2:#282828; --blue:#D41A3E; --blue-d:#B8152F; --amber:#FFFFFF; --ink:#000000; --teal:#0E7C70; --red:#B42318; --steel7:#3E4A5B; --steel5:#64748B; --steel1:#EEF1F5; --paper:#F7F8FA; --white:#fff; --f-display:'Sansation','Lato',system-ui,sans-serif; --f-body:'Lato',system-ui,sans-serif; --f-data:'Lato',system-ui,sans-serif; --r-sm:6px; --r-md:12px; --r-lg:20px; --shadow:0 1px 2px rgba(10,27,51,.06),0 4px 12px rgba(10,27,51,.06); --wrap:1480px;;font-family:var(--f-body);font-size:16px;line-height:1.6;color:var(--steel7);background:var(--white);-webkit-font-smoothing:antialiased}
 :where(.m5c-page) img,
 :where(.m5c-page) svg{display:block;max-width:100%}
 :where(.m5c-page) a{color:var(--blue)}
@@ -13,7 +13,7 @@
 :where(.m5c-page) h3{font-size:1.25rem;font-weight:700}
 :where(.m5c-page) p{margin:0 0 1em;max-width:68ch}
 :where(.m5c-page) :focus-visible{outline:3px solid var(--brand-red);outline-offset:2px;box-shadow:0 0 0 6px #fff;border-radius:4px}
-:where(.m5c-page) .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+:where(.m5c-page) .wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
 :where(.m5c-page) .data{font-family:var(--f-data);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
 :where(.m5c-page) .muted{color:var(--steel5)}
 :where(.m5c-page) .small{font-size:.875rem}
@@ -36,7 +36,7 @@
 :where(.m5c-page) .bg-navy h1,
 :where(.m5c-page) .bg-navy h2,
 :where(.m5c-page) .bg-navy h3{color:#fff}
-:where(.m5c-page) .sec-head{max-width:720px;margin-bottom:40px}
+:where(.m5c-page) .sec-head{max-width:860px;margin-bottom:40px}
 :where(.m5c-page) .ph-grid > *,
 :where(.m5c-page) .split > *{min-width:0}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -80,7 +80,7 @@
 :where(.m5c-page) .quote .who{display:flex;gap:12px;align-items:center;margin-top:auto}
 :where(.m5c-page) .avatar{width:44px;height:44px;border-radius:50%;background:var(--steel1);display:grid;place-items:center;font:700 .9rem var(--f-display);color:var(--navy)}
 @media (max-width:860px){:where(.m5c-page) .quotes{grid-template-columns:1fr}}
-:where(.m5c-page) .faq{max-width:820px}
+:where(.m5c-page) .faq{max-width:1040px}
 :where(.m5c-page) .faq details{border-bottom:1px solid var(--steel1)}
 :where(.m5c-page) .faq summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font:700 1.05rem/1.4 var(--f-display);color:var(--navy);position:relative}
 :where(.m5c-page) .faq summary::-webkit-details-marker{display:none}
@@ -163,7 +163,7 @@
 :where(.m5c-page) .values{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
 :where(.m5c-page) .values > div{border-top:2px solid var(--navy);padding-top:16px}
 @media (max-width:600px){:where(.m5c-page) .values{grid-template-columns:1fr}}
-:where(.m5c-page) .legal{max-width:780px}
+:where(.m5c-page) .legal{max-width:960px}
 :where(.m5c-page) .legal h2{font-size:1.35rem;margin-top:2.2em}
 :where(.m5c-page) .legal h3{font-size:1.05rem;margin-top:1.6em}
 :where(.m5c-page) .legal ul,
